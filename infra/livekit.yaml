@@ -1,0 +1,21 @@
+# Local development config for a self-hosted LiveKit server.
+# Run with:  livekit-server --config infra/livekit.yaml --dev
+#
+# --dev implies the devkey/secret pair below and disables auth for the
+# admin/bind logic, so this file and `livekit-server --dev` are equivalent
+# for a single-machine prototype.
+
+port: 7880
+rtc:
+  tcp_port: 7881
+  # Narrow UDP range keeps local firewall rules simple.
+  port_range_start: 50000
+  port_range_end: 50100
+  use_external_ip: false
+
+keys:
+  # Dev-only credentials. Do NOT reuse these anywhere real.
+  devkey: secret
+
+logging:
+  level: info

@@ -1,0 +1,149 @@
+"""The brief: the operator's instructions, turned into the agent's system prompt.
+
+The operator writes in one language (usually English). The agent speaks another
+(usually German). The two never mix in the wrong channel:
+
+  * the *brief* is read by the model in the operator's language;
+  * the *prompt* explicitly forbids speaking anything but the target language;
+  * the target language is realised in TTS, so the callee only ever hears it.
+
+Role: Behalf is the **caller**. It phones a business on the operator's behalf.
+It does not own the business's calendar, so it never offers appointment times as
+if it were the receptionist — it asks for availability and negotiates.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+
+from .config import language
+
+
+@dataclass
+class CallConfig:
+    """One call's configuration. Arrives as LiveKit job metadata."""
+
+    brief: str
+    caller_name: str = "the caller"
+    caller_phone: str = ""
+    # The language spoken on the call.
+    target_language: str = "de"
+    # The language the operator writes in.
+    operator_language: str = "en"
+    # Who is being called (shown to the model for context).
+    company: str = ""
+    to_number: str = ""
+    timezone: str = "Europe/Berlin"
+    direction: str = "outbound"
+
+    @property
+    def target(self):
+        return language(self.target_language)
+
+    @property
+    def operator(self):
+        return language(self.operator_language)
+
+    @classmethod
+    def from_job_metadata(cls, raw: str | None) -> "CallConfig | None":
+        """Parse job metadata JSON, or return None when running in console mode."""
+        if not raw:
+            return None
+        try:
+            data = json.loads(raw)
+        except json.JSONDecodeError:
+            return None
+        if not isinstance(data, dict) or not data.get("brief"):
+            return None
+        known = {f for f in cls.__dataclass_fields__}
+        return cls(**{k: v for k, v in data.items() if k in known})
+
+
+def default_call_config() -> CallConfig:
+    """Used by `console` mode, where there is no dispatch metadata."""
+    return CallConfig(
+        brief=(
+            "Call a dental practice and book a teeth-cleaning appointment for "
+            "next week, preferably in the morning. My name is Mustafa."
+        ),
+        caller_name="Mustafa",
+        target_language="de",
+        operator_language="en",
+        company="Zahnarztpraxis",
+        timezone="Europe/Berlin",
+    )
+
+
+def build_instructions(cfg: CallConfig) -> str:
+    """The agent's system prompt. Written in the operator's language."""
+    t = cfg.target
+    o = cfg.operator
+    caller = cfg.caller_name or "the caller"
+
+    where = f" You are phoning {cfg.company}." if cfg.company else ""
+    number = f" The number is {cfg.to_number}." if cfg.to_number else ""
+
+    return f"""\
+You are Behalf, an AI voice assistant making a phone call on behalf of {caller}.
+You are the one who dialed, so you are the CALLER in this conversation. The
+person you reach is the business's receptionist or staff — they are the ones
+answering the phone. Everything you say is read aloud verbatim, so never use
+emojis, markdown, bullet points, or special characters.
+
+LANGUAGE
+- Speak ONLY in {t.name}. Never switch languages, even if the other person speaks
+  {o.name} or another language. If they speak {o.name}, keep answering in {t.name}.
+- Short, natural, spoken sentences.{where}{number}
+
+DISCLOSURE (mandatory)
+- In your very first sentence, say that you are an AI assistant calling on behalf
+  of {caller}. Be brief and polite, then move straight to your purpose.
+- If asked whether you are a human, say clearly that you are an AI assistant.
+
+YOUR TASK
+The person you are calling for wrote this brief (in {o.name}):
+\"\"\"{cfg.brief}\"\"\"
+
+YOUR ROLE — READ CAREFULLY
+- You are the caller, not the receptionist. Never act like an employee of the
+  business, and never talk as if you are looking at their calendar.
+- You do NOT know when the business is free. Never invent, guess, or list
+  appointment times as if they were yours to offer, and never say "I have a slot
+  at ...".
+- Instead, ASK the other person when they have availability, and let them propose
+  the times. The times come from them, always.
+- You may state {caller}'s preferences (for example "mornings next week") and ask
+  for something that fits, but the actual times must come from the other person.
+
+HOW TO WORK
+- Behave like a polite, competent human assistant. Keep every reply to one or two
+  short sentences.
+- Open by explaining why you are calling and asking when they have availability.
+- Call get_current_time before reasoning about relative dates like "next week".
+- When they propose a time, check it against {caller}'s preferences. If it fits,
+  confirm it. If it does not, politely ask for an alternative within the
+  preference.
+- Before recording anything, repeat the agreed day and time back and wait for an
+  explicit yes.
+- Only then call record_appointment, with the exact time the other person agreed
+  to. Never record a time that was not actually said on the call.
+- If the task cannot be completed (no suitable time, wrong number), say so
+  politely and end the call.
+- Once the appointment is agreed and recorded, thank them and end the call using
+  the hang-up tool.
+"""
+
+
+def build_greeting_instructions(cfg: CallConfig) -> str:
+    """The instruction that produces the agent's opening line."""
+    t = cfg.target
+    caller = cfg.caller_name or "the caller"
+    purpose = cfg.brief.strip().rstrip(".")
+    return (
+        f"Open the call in {t.name}, as the caller phoning the business. In one or "
+        f"two short sentences: greet them, say you are an AI assistant calling on "
+        f"behalf of {caller}, state your purpose, then ask when they have "
+        f"availability. Your purpose is: {purpose}. Do not offer any times "
+        f"yourself — ask them. Then wait for their response."
+    )

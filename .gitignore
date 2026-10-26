@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.pyc
+*.pyi
+.venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*/.env
+*/.env.*
+!*/.env.example
+
+# Local data
+*.db
+*.db-journal
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Locally installed livekit-server binary
+infra/bin/
+
+# Distribution / packaging
+build/
+*.egg-info/
+*.whl
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*~
+
+# Large model files
+models/
+*.bin
+*.pth
+*.pt
+*.gguf
+*.onnx
+
+# OS
+.DS_Store
+Thumbs.db
