@@ -1,4 +1,4 @@
-"""Behalf FastAPI app: call records, calendar API, LiveKit tokens."""
+"""Dragoman FastAPI app: call records, calendar API, LiveKit tokens."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Behalf API", version="0", lifespan=lifespan)
+app = FastAPI(title="Dragoman API", version="0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

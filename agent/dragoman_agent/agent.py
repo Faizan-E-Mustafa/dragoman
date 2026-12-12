@@ -1,12 +1,12 @@
-"""Behalf agent entrypoint.
+"""Dragoman agent entrypoint.
 
 Production path (dashboard):
     the FastAPI backend mints an operator token carrying the brief as explicit
     agent-dispatch metadata, then the operator connects → room is created →
-    this agent is dispatched into it with `agent_name="behalf"`.
+    this agent is dispatched into it with `agent_name="dragoman"`.
 
 Local path (no server, no phone):
-    python -m behalf_agent.agent console
+    python -m dragoman_agent.agent console
 """
 
 from __future__ import annotations
@@ -41,12 +41,12 @@ from .providers import build_instruction_stt, build_models
 from .tools import AgentData, BookingTools
 from .translation import build_translator
 
-logger = logging.getLogger("behalf")
+logger = logging.getLogger("dragoman")
 
 server = AgentServer()
 
 
-class BehalfAgent(BookingTools, Agent):
+class DragomanAgent(BookingTools, Agent):
     """Speaks one language entirely; booking tools come from BookingTools."""
 
     def __init__(self, data: AgentData) -> None:
@@ -76,7 +76,7 @@ class BehalfAgent(BookingTools, Agent):
 
 
 @server.rtc_session(agent_name=config.AGENT_NAME)
-async def behalf_agent(ctx: JobContext) -> None:
+async def dragoman_agent(ctx: JobContext) -> None:
     ctx.log_context_fields = {"room": ctx.room.name, "route": config.PROFILE}
     config.validate()
 
@@ -180,7 +180,7 @@ async def behalf_agent(ctx: JobContext) -> None:
         )
 
     await session.start(
-        agent=BehalfAgent(data),
+        agent=DragomanAgent(data),
         room=ctx.room,
         **start_kwargs,
     )

@@ -206,7 +206,7 @@ wheels = [
 ]
 
 [[package]]
-name = "behalf-agent"
+name = "dragoman-agent"
 version = "0"
 source = { virtual = "." }
 dependencies = [

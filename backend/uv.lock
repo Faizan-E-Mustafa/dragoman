@@ -166,7 +166,7 @@ wheels = [
 ]
 
 [[package]]
-name = "behalf-backend"
+name = "dragoman-backend"
 version = "0"
 source = { virtual = "." }
 dependencies = [

@@ -2,11 +2,11 @@
 
 The brand belongs in the UI and the repo, never in what the callee hears. The
 agent has no name to say, and these assertions keep a prompt edit from giving it
-one. "on behalf of" is normal English and stays; "You are Behalf" is a name and
-must not come back.
+one. "on behalf of" is normal English and stays; "You are Behalf" or "You are
+Dragoman" is a name and must not come back.
 """
 
-from behalf_agent.brief import (
+from dragoman_agent.brief import (
     CallConfig,
     build_greeting_instructions,
     build_instructions,

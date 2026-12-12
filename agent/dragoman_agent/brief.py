@@ -7,7 +7,7 @@ The operator writes in one language (usually English). The agent speaks another
   * the *prompt* explicitly forbids speaking anything but the target language;
   * the target language is realised in TTS, so the callee only ever hears it.
 
-Role: Behalf is the **caller**. It phones a business on the operator's behalf.
+Role: Dragoman is the **caller**. It phones a business on the operator's behalf.
 It does not own the business's calendar, so it never offers appointment times as
 if it were the receptionist — it asks for availability and negotiates.
 """

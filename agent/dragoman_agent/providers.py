@@ -1,4 +1,4 @@
-"""Model wiring for the two Behalf routes.
+"""Model wiring for the two Dragoman routes.
 
   cloud       STT/LLM/TTS through LiveKit Inference (auth = LiveKit Cloud keys).
   selfhosted  Deepgram + OpenRouter plugins (auth = their own provider keys).
@@ -66,7 +66,7 @@ def build_models(
         )
 
     raise ValueError(
-        f"unknown BEHALF_PROFILE {route!r}; expected one of {config.PROFILES}"
+        f"unknown DRAGOMAN_PROFILE {route!r}; expected one of {config.PROFILES}"
     )
 
 
@@ -97,5 +97,5 @@ def build_instruction_stt(
         )
 
     raise ValueError(
-        f"unknown BEHALF_PROFILE {route!r}; expected one of {config.PROFILES}"
+        f"unknown DRAGOMAN_PROFILE {route!r}; expected one of {config.PROFILES}"
     )

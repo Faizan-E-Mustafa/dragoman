@@ -35,7 +35,7 @@ from livekit.agents import AgentSession, stt
 
 from .brief import CallConfig
 
-logger = logging.getLogger("behalf.control")
+logger = logging.getLogger("dragoman.control")
 
 CONTROL_TOPIC = "operator.control"
 INSTRUCTION_AUDIO_TOPIC = "operator.instruction.audio"

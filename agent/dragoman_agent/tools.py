@@ -1,6 +1,6 @@
 """The agent's function tools plus the per-call userdata container.
 
-Behalf is the caller, so there is deliberately **no** "list available slots"
+Dragoman is the caller, so there is deliberately **no** "list available slots"
 tool: the agent does not own the other party's diary and must never present times
 as if they were its own to offer. It asks for availability, and once a specific
 time is agreed, it records it.

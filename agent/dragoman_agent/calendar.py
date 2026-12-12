@@ -1,6 +1,6 @@
-"""The caller's own record of the appointments Behalf books.
+"""The caller's own record of the appointments Dragoman books.
 
-Behalf is the **caller**: it does not own the other party's calendar. The
+Dragoman is the **caller**: it does not own the other party's calendar. The
 business (or the human role-playing it) proposes times; the agent negotiates to
 one that fits the caller's preferences, confirms it, and records it here.
 

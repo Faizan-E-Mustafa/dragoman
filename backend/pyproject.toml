@@ -1,7 +1,7 @@
 [project]
-name = "behalf-backend"
+name = "dragoman-backend"
 version = "0"
-description = "Behalf backend: call records, calendar API, LiveKit tokens"
+description = "Dragoman backend: call records, calendar API, LiveKit tokens"
 requires-python = ">=3.12,<3.15"
 dependencies = [
     "fastapi>=0.115",

@@ -23,7 +23,7 @@ from openai import AsyncOpenAI
 
 from . import config
 
-logger = logging.getLogger("behalf.translation")
+logger = logging.getLogger("dragoman.translation")
 
 _SYSTEM = (
     "You are a real-time telephone interpreter. Translate the user's message "
@@ -124,5 +124,5 @@ def build_translator(
     if route == "selfhosted":
         return OpenRouterTranslator(config.OPENROUTER_API_KEY, config.TRANSLATION_MODEL)
     raise ValueError(
-        f"unknown BEHALF_PROFILE {route!r}; expected one of {config.PROFILES}"
+        f"unknown DRAGOMAN_PROFILE {route!r}; expected one of {config.PROFILES}"
     )

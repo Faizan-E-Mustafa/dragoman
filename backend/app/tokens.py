@@ -1,7 +1,7 @@
 """Mint the operator's LiveKit access token.
 
 The token carries the brief as **explicit agent-dispatch metadata**: when the
-operator connects and creates the room, LiveKit dispatches the `behalf` agent
+operator connects and creates the room, LiveKit dispatches the `dragoman` agent
 into it and hands it this metadata as job context. That is how the English brief
 reaches the German-speaking agent without any shared global state.
 """

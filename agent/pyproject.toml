@@ -1,7 +1,7 @@
 [project]
-name = "behalf-agent"
+name = "dragoman-agent"
 version = "0"
-description = "Behalf voice agent: places calls in another language on your behalf"
+description = "Dragoman voice agent: places calls in another language on your behalf"
 requires-python = ">=3.12,<3.15"
 dependencies = [
     "av>=19.0.2",

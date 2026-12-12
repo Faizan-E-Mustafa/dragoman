@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from behalf_agent import config
-from behalf_agent.providers import build_models
-from behalf_agent.translation import (
+from dragoman_agent import config
+from dragoman_agent.providers import build_models
+from dragoman_agent.translation import (
     InferenceTranslator,
     OpenRouterTranslator,
     build_translator,

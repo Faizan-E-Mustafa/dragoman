@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Start every Behalf service in one terminal and stop them all together
+# Start every Dragoman service in one terminal and stop them all together
 # on Ctrl-C.
 #
 #   LiveKit server :7880   agent worker   backend API :8000   dashboard :5173
@@ -9,7 +9,7 @@
 #   scripts/dev.sh --profile cloud       # LiveKit Cloud + LiveKit Inference
 #   scripts/dev.sh --profile selfhosted  # own LiveKit + Deepgram + OpenRouter
 #
-# The profile can also come from BEHALF_PROFILE in agent/.env.local.
+# The profile can also come from DRAGOMAN_PROFILE in agent/.env.local.
 #
 set -euo pipefail
 
@@ -45,7 +45,7 @@ have() {
   grep -qE "^${name}=.+" agent/.env.local 2>/dev/null
 }
 
-PROFILE="${BEHALF_PROFILE:-}"
+PROFILE="${DRAGOMAN_PROFILE:-}"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --profile)
@@ -59,7 +59,7 @@ Usage:
   scripts/dev.sh --profile cloud       # LiveKit Cloud + LiveKit Inference
   scripts/dev.sh --profile selfhosted  # own LiveKit + Deepgram + OpenRouter
 
-The profile can also come from BEHALF_PROFILE in agent/.env.local.
+The profile can also come from DRAGOMAN_PROFILE in agent/.env.local.
 EOF
       exit 0 ;;
     *)
@@ -67,17 +67,17 @@ EOF
   esac
 done
 
-# Fall back to BEHALF_PROFILE in agent/.env.local, then to selfhosted.
+# Fall back to DRAGOMAN_PROFILE in agent/.env.local, then to selfhosted.
 if [[ -z "$PROFILE" ]]; then
-  PROFILE="$(env_value BEHALF_PROFILE)"
+  PROFILE="$(env_value DRAGOMAN_PROFILE)"
 fi
 PROFILE="${PROFILE:-selfhosted}"
 PROFILE="$(printf '%s' "$PROFILE" | tr '[:upper:]' '[:lower:]')"
 case "$PROFILE" in
   cloud|selfhosted) ;;
-  *) die "BEHALF_PROFILE must be 'cloud' or 'selfhosted' (got '${PROFILE}')" ;;
+  *) die "DRAGOMAN_PROFILE must be 'cloud' or 'selfhosted' (got '${PROFILE}')" ;;
 esac
-export BEHALF_PROFILE="$PROFILE"
+export DRAGOMAN_PROFILE="$PROFILE"
 
 # ---- preflight --------------------------------------------------------------
 # Fails fast with an actionable message instead of four half-broken services.
@@ -199,11 +199,11 @@ start() {
   printf '%s\n' "${DIM}  started ${label} (pid ${pid})${RESET}"
 }
 
-info "Starting Behalf (${PROFILE})..."
+info "Starting Dragoman (${PROFILE})..."
 if [[ "$START_LIVEKIT" == "1" ]]; then
   start "livekit" "." "$LIVEKIT_BIN" --dev --bind 127.0.0.1
 fi
-start "agent"   "agent"    uv run python -m behalf_agent.agent dev
+start "agent"   "agent"    uv run python -m dragoman_agent.agent dev
 start "backend" "backend"  uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 start "web"     "frontend" npm run dev
 

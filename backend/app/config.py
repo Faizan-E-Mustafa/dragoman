@@ -21,28 +21,28 @@ load_dotenv(BACKEND_DIR / ".env.local")
 load_dotenv(BACKEND_DIR / ".env")
 
 PROFILES = ("cloud", "selfhosted")
-PROFILE = (os.getenv("BEHALF_PROFILE") or "selfhosted").strip().lower()
+PROFILE = (os.getenv("DRAGOMAN_PROFILE") or "selfhosted").strip().lower()
 
 LIVEKIT_URL = os.getenv("LIVEKIT_URL", "").strip()
 LIVEKIT_API_KEY = os.getenv("LIVEKIT_API_KEY", "").strip()
 LIVEKIT_API_SECRET = os.getenv("LIVEKIT_API_SECRET", "").strip()
 
-AGENT_NAME = os.getenv("BEHALF_AGENT_NAME", "behalf")
+AGENT_NAME = os.getenv("DRAGOMAN_AGENT_NAME", "dragoman")
 
 # How the callee joins the room. `local` means the operator's own mic is the
 # callee (role-play); `telephony` will mean a real phone participant once the
 # SIP trunk lands in Phase 2.
 CALLEE_MODES = ("local", "telephony")
-CALLEE_MODE = (os.getenv("BEHALF_CALLEE_MODE") or "local").strip().lower()
+CALLEE_MODE = (os.getenv("DRAGOMAN_CALLEE_MODE") or "local").strip().lower()
 
-_db = os.getenv("BEHALF_DB", "")
-DB_PATH = Path(_db) if _db else ROOT / "behalf.db"
+_db = os.getenv("DRAGOMAN_DB", "")
+DB_PATH = Path(_db) if _db else ROOT / "dragoman.db"
 if not DB_PATH.is_absolute():
     DB_PATH = (ROOT / DB_PATH).resolve()
 
 # Where the Vite dev server runs.
 CORS_ORIGINS = os.getenv(
-    "BEHALF_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+    "DRAGOMAN_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
 ).split(",")
 
 
@@ -51,13 +51,13 @@ def validation_errors() -> list[str]:
 
     if PROFILE not in PROFILES:
         errors.append(
-            f"BEHALF_PROFILE must be one of {', '.join(PROFILES)} (got {PROFILE!r})"
+            f"DRAGOMAN_PROFILE must be one of {', '.join(PROFILES)} (got {PROFILE!r})"
         )
         return errors
 
     if CALLEE_MODE not in CALLEE_MODES:
         errors.append(
-            "BEHALF_CALLEE_MODE must be one of "
+            "DRAGOMAN_CALLEE_MODE must be one of "
             f"{', '.join(CALLEE_MODES)} (got {CALLEE_MODE!r})"
         )
 
@@ -81,5 +81,5 @@ def validate() -> None:
     if errors:
         detail = "\n".join(f"  - {error}" for error in errors)
         raise RuntimeError(
-            f"Invalid Behalf configuration for session route {PROFILE!r}:\n{detail}"
+            f"Invalid Dragoman configuration for session route {PROFILE!r}:\n{detail}"
         )

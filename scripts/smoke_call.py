@@ -1,4 +1,4 @@
-"""End-to-end smoke test for Behalf — no browser, no phone, no microphone.
+"""End-to-end smoke test for Dragoman — no browser, no phone, no microphone.
 
 Places a call through the backend, joins as the callee (headless), and checks:
 

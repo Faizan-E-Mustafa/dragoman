@@ -1,4 +1,4 @@
-# Behalf
+# Dragoman
 
 An AI voice agent that places a phone call **in a language you didn't write in**.
 
@@ -33,7 +33,7 @@ spoken instruction ──► operator.instruction.audio ──► operator STT �
 ## Routes
 
 Testers run the whole app on their own device. Pick one route in
-`agent/.env.local` with `BEHALF_PROFILE`:
+`agent/.env.local` with `DRAGOMAN_PROFILE`:
 
 | Route | Media | Models | You need |
 |---|---|---|---|
@@ -69,7 +69,7 @@ Then, depending on the route:
 
    ```dotenv
    # agent/.env.local
-   BEHALF_PROFILE=cloud
+   DRAGOMAN_PROFILE=cloud
    LIVEKIT_URL=wss://your-project.livekit.cloud
    LIVEKIT_API_KEY=...
    LIVEKIT_API_SECRET=...
@@ -79,7 +79,7 @@ Then, depending on the route:
 
    ```dotenv
    # agent/.env.local
-   BEHALF_PROFILE=selfhosted
+   DRAGOMAN_PROFILE=selfhosted
    LIVEKIT_URL=ws://localhost:7880      # or wss://your-server
    LIVEKIT_API_KEY=devkey               # your server's key
    LIVEKIT_API_SECRET=secret
@@ -111,7 +111,7 @@ One command starts the stack, prefixes the logs, and stops everything on Ctrl-C:
 ./scripts/dev.sh --profile selfhosted   # own LiveKit + Deepgram + OpenRouter
 ```
 
-`--profile` overrides `BEHALF_PROFILE`. In `cloud` mode the script does not start
+`--profile` overrides `DRAGOMAN_PROFILE`. In `cloud` mode the script does not start
 a local LiveKit server. In `selfhosted` mode it starts the bundled server only
 when `LIVEKIT_URL` is local; a remote `wss://` URL is left alone.
 
@@ -120,23 +120,23 @@ message if keys, dependencies, or the route are wrong.
 
 ### Or run the services yourself
 
-Each in its own terminal. Set `BEHALF_PROFILE` and the matching keys first.
+Each in its own terminal. Set `DRAGOMAN_PROFILE` and the matching keys first.
 
 ```bash
 # selfhosted, local LiveKit
 ./infra/bin/livekit-server --dev --bind 127.0.0.1
 
 cd agent
-BEHALF_PROFILE=selfhosted \
+DRAGOMAN_PROFILE=selfhosted \
 LIVEKIT_URL=ws://localhost:7880 LIVEKIT_API_KEY=devkey LIVEKIT_API_SECRET=secret \
-  uv run python -m behalf_agent.agent dev
+  uv run python -m dragoman_agent.agent dev
 
 cd backend && uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 cd frontend && npm run dev
 ```
 
 For the cloud route, skip the LiveKit server and use the same `LIVEKIT_*` values
-from your `.env.local` with `BEHALF_PROFILE=cloud` for both the agent and backend.
+from your `.env.local` with `DRAGOMAN_PROFILE=cloud` for both the agent and backend.
 
 > `dev` prints a deprecation notice pointing at `lk agent dev` (the LiveKit CLI).
 > It still works and the CLI isn't installed here. `console` has no such notice.
@@ -158,7 +158,7 @@ explanation of who the callee is:
 
 - **Local test** (default) — you are the callee. Answer out loud as the
   receptionist, then hold *Speak* when you want to direct the agent.
-- **Telephony** (Phase 2, `BEHALF_CALLEE_MODE=telephony`) — a real person answers
+- **Telephony** (Phase 2, `DRAGOMAN_CALLEE_MODE=telephony`) — a real person answers
   on the phone. You observe and direct; the callee hears only the agent. The
   switch is wired now, but the SIP trunk itself is not built yet.
 
@@ -195,19 +195,19 @@ The whole voice pipeline in your terminal:
 
 ```bash
 cd agent
-uv run python -m behalf_agent.agent console
+uv run python -m dragoman_agent.agent console
 ```
 
 It uses a built-in demo brief (see `brief.py:default_call_config`). Speak as the
 receptionist and it will book into SQLite. It uses whichever route
-`BEHALF_PROFILE` selects; `selfhosted` needs Deepgram + OpenRouter keys, `cloud`
+`DRAGOMAN_PROFILE` selects; `selfhosted` needs Deepgram + OpenRouter keys, `cloud`
 needs LiveKit Cloud keys.
 
 ## Repository layout
 
 ```
 agent/        LiveKit Agents worker (the voice agent)
-  behalf_agent/
+  dragoman_agent/
     agent.py        wiring: session, dispatch metadata, transcript publish
     brief.py        English brief -> German-only system prompt
     tools.py        booking function tools

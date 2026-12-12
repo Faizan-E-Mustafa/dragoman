@@ -1,4 +1,4 @@
-# Behalf — Plan
+# Dragoman — Plan
 
 An AI voice agent that places a phone call on your behalf **in a different language than you write in**.
 You brief it in English; it holds the whole conversation in German (and vice versa), negotiates, and books the appointment.
@@ -143,14 +143,14 @@ Notes:
 ## 7. Repository layout
 
 ```
-behalf/
+dragoman/
 ├─ PLAN.md
 ├─ README.md
 ├─ agent/                        # LiveKit Agents worker (Python)
 │  ├─ pyproject.toml
 │  ├─ .env.local
-│  └─ behalf_agent/
-│     ├─ agent.py                # BehalfAgent: German conversation + AI disclosure
+│  └─ dragoman_agent/
+│     ├─ agent.py                # DragomanAgent: German conversation + AI disclosure
 │     ├─ brief.py                # English brief → German-only system prompt
 │     ├─ tools.py                # get_current_time, record_appointment, hangup
 │     ├─ calendar.py             # caller's record of agreed appointments
@@ -185,13 +185,13 @@ Build:
 3. `brief.py` — takes `{ brief, caller_name, caller_number, target_language, operator_language }`, returns the system prompt. Enforces: speak `target_language` only; open by disclosing AI; **act as the caller, never as the receptionist**; never invent or offer appointment times; ask for availability, confirm the agreed time, then record it.
 4. `calendar.py` — `record_appointment(start_time, name, phone, notes)` writes what the other party offered and the caller agreed to. There is no availability list: the agent does not own the business's diary. SQLite-backed.
 5. `tools.py` — `get_current_time` and `record_appointment`, plus the hang-up tool.
-6. `agent.py` — `BehalfAgent`; `AgentSession(stt=…, llm=…, tts=…, vad=…)`; `AgentServer` + `@server.rtc_session`.
+6. `agent.py` — `DragomanAgent`; `AgentSession(stt=…, llm=…, tts=…, vad=…)`; `AgentServer` + `@server.rtc_session`.
 
 Run:
 
 ```bash
 cd agent
-python -m behalf_agent.agent console
+python -m dragoman_agent.agent console
 ```
 
 **Acceptance criteria:**
@@ -243,7 +243,7 @@ appointments
 ```
 
 `appointments` is the **caller's** record of what was agreed on the call — not the
-business's availability. There is no `availability_slots` table: Behalf never
+business's availability. There is no `availability_slots` table: Dragoman never
 owns the other party's diary, so there is nothing for it to offer.
 
 No conversation content is stored anywhere.
@@ -320,7 +320,7 @@ Built and verified against the real APIs (versions in use: `livekit-agents 1.8.9
   English transcript from `operator.transcript.en` (which carries both the
   original and the translation), so no separate correlation with
   `lk.transcription` is needed.
-- **Behalf is the caller, not the receptionist.** This was wrong in the first
+- **Dragoman is the caller, not the receptionist.** This was wrong in the first
   build: the agent had a `list_available_slots` tool and a prompt that told it
   to offer times, which made it behave like a front desk reading out its own
   diary. Fixed by deleting the availability tool entirely and rewriting the
@@ -349,7 +349,7 @@ Built and verified against the real APIs (versions in use: `livekit-agents 1.8.9
   the one that reproduced as "the agent was idle and simply didn't say it": no
   error, no turn, nothing.
 
-Verified: worker registers as `agent_name="behalf"`; the minted operator token
+Verified: worker registers as `agent_name="dragoman"`; the minted operator token
 carries the brief in `room_config.agents`; the agent's only tools are
 `get_current_time`, `record_appointment` and the hang-up tool; the opening line
 asks for availability rather than offering times; a recorded appointment written

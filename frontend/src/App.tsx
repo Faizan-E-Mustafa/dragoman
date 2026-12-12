@@ -40,7 +40,7 @@ export default function App() {
   return (
     <div data-lk-theme="default" className="app">
       <nav className="tabs">
-        <span className="brand">Behalf</span>
+        <span className="brand">Dragoman</span>
         <button
           className={tab === 'new' ? 'active' : ''}
           onClick={() => setTab('new')}

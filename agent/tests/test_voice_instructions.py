@@ -13,10 +13,10 @@ import wave
 import pytest
 from livekit.agents import llm, stt
 
-from behalf_agent import config, control
-from behalf_agent.brief import CallConfig
-from behalf_agent.control import ControlChannel, decode_audio, transcribe
-from behalf_agent.providers import build_instruction_stt
+from dragoman_agent import config, control
+from dragoman_agent.brief import CallConfig
+from dragoman_agent.control import ControlChannel, decode_audio, transcribe
+from dragoman_agent.providers import build_instruction_stt
 
 
 def _wav(seconds: float = 0.3, rate: int = 48_000) -> bytes:

@@ -22,7 +22,7 @@ from dotenv import load_dotenv
 
 # `agent/` directory, regardless of the current working directory.
 AGENT_DIR = Path(__file__).resolve().parents[1]
-# Repository root (`behalf/`).
+# Repository root (`dragoman/`).
 ROOT = AGENT_DIR.parent
 
 # .env.local is the file the operator fills in; .env is a conventional fallback.
@@ -35,7 +35,7 @@ def _split(value: str) -> list[str]:
 
 
 PROFILES = ("cloud", "selfhosted")
-PROFILE = (os.getenv("BEHALF_PROFILE") or "selfhosted").strip().lower()
+PROFILE = (os.getenv("DRAGOMAN_PROFILE") or "selfhosted").strip().lower()
 
 LIVEKIT_URL = os.getenv("LIVEKIT_URL", "").strip()
 LIVEKIT_API_KEY = os.getenv("LIVEKIT_API_KEY", "").strip()
@@ -60,25 +60,25 @@ OPENROUTER_PROVIDER = {"sort": "latency", "require_parameters": True}
 # Live transcript translation (target language -> English). Kept on a cheap,
 # fast paid model: it fires once per utterance, so a free-tier daily cap would
 # be exhausted quickly.
-TRANSLATION_MODEL = os.getenv("BEHALF_TRANSLATION_MODEL", "openai/gpt-oss-20b")
+TRANSLATION_MODEL = os.getenv("DRAGOMAN_TRANSLATION_MODEL", "openai/gpt-oss-20b")
 
 # LiveKit Inference models used by the `cloud` route. Gemini 2.5 Flash-Lite is
 # retired in Inference, so the default is the current cheap non-reasoning model.
-INFERENCE_STT_MODEL = os.getenv("BEHALF_INFERENCE_STT_MODEL", "deepgram/nova-3")
+INFERENCE_STT_MODEL = os.getenv("DRAGOMAN_INFERENCE_STT_MODEL", "deepgram/nova-3")
 INFERENCE_LLM_MODEL = os.getenv(
-    "BEHALF_INFERENCE_LLM_MODEL", "google/gemini-3.1-flash-lite"
+    "DRAGOMAN_INFERENCE_LLM_MODEL", "google/gemini-3.1-flash-lite"
 )
-INFERENCE_TTS_MODEL = os.getenv("BEHALF_INFERENCE_TTS_MODEL", "deepgram/aura-2")
+INFERENCE_TTS_MODEL = os.getenv("DRAGOMAN_INFERENCE_TTS_MODEL", "deepgram/aura-2")
 INFERENCE_TRANSLATION_MODEL = os.getenv(
-    "BEHALF_INFERENCE_TRANSLATION_MODEL", "google/gemini-3.1-flash-lite"
+    "DRAGOMAN_INFERENCE_TRANSLATION_MODEL", "google/gemini-3.1-flash-lite"
 )
 
 # The backend dispatches the agent under this name (explicit dispatch).
-AGENT_NAME = os.getenv("BEHALF_AGENT_NAME", "behalf")
+AGENT_NAME = os.getenv("DRAGOMAN_AGENT_NAME", "dragoman")
 
 # Shared SQLite file. Absolute, or relative to the repository root.
-_db = os.getenv("BEHALF_DB", "")
-DB_PATH = Path(_db) if _db else ROOT / "behalf.db"
+_db = os.getenv("DRAGOMAN_DB", "")
+DB_PATH = Path(_db) if _db else ROOT / "dragoman.db"
 if not DB_PATH.is_absolute():
     DB_PATH = (ROOT / DB_PATH).resolve()
 
@@ -97,7 +97,7 @@ def validation_errors() -> list[str]:
 
     if PROFILE not in PROFILES:
         errors.append(
-            f"BEHALF_PROFILE must be one of {', '.join(PROFILES)} (got {PROFILE!r})"
+            f"DRAGOMAN_PROFILE must be one of {', '.join(PROFILES)} (got {PROFILE!r})"
         )
         return errors
 
@@ -140,7 +140,7 @@ def validate() -> None:
     if errors:
         detail = "\n".join(f"  - {error}" for error in errors)
         raise RuntimeError(
-            f"Invalid Behalf configuration for session route {PROFILE!r}:\n{detail}"
+            f"Invalid Dragoman configuration for session route {PROFILE!r}:\n{detail}"
         )
 
 

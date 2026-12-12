@@ -24,7 +24,7 @@ def health() -> dict:
 def create_call(body: CallCreate) -> CallTokenOut:
     """Create a call record and return everything the browser needs to join."""
     call_id = uuid.uuid4().hex[:12]
-    room = f"behalf-{call_id}"
+    room = f"dragoman-{call_id}"
 
     db.create_call(
         {
