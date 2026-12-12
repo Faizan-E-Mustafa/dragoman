@@ -44,6 +44,7 @@ def build_models(
             tts=inference.TTS(
                 model=config.INFERENCE_TTS_MODEL,
                 voice=target.tts_voice,
+                language=target.tts_language,
                 api_key=config.LIVEKIT_API_KEY,
                 api_secret=config.LIVEKIT_API_SECRET,
             ),

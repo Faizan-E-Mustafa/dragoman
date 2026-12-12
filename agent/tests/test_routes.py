@@ -82,6 +82,11 @@ def test_build_models_cloud(cloud_keys, monkeypatch):
     assert type(models.llm).__name__ == "LLM"
     assert type(models.tts).__name__ == "TTS"
 
+    # Inference rejects a German voice without a matching language code, and
+    # reports it as a misleading AUTHENTICATION_ERROR.
+    assert models.tts._opts.language == "de"
+    assert models.tts._opts.voice == config.language("de").tts_voice
+
 
 def test_build_models_selfhosted(selfhosted_keys, monkeypatch):
     monkeypatch.setenv("DEEPGRAM_API_KEY", config.DEEPGRAM_API_KEY)

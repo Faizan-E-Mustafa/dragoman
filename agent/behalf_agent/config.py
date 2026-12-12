@@ -152,6 +152,7 @@ class LanguageProfile:
     name: str  # human name used in the prompt, e.g. "German"
     stt_language: str  # Deepgram STT language code
     tts_voice: str  # Deepgram Aura-2 voice slug
+    tts_language: str  # language code Inference needs alongside the voice
 
 
 LANGUAGES: dict[str, LanguageProfile] = {
@@ -160,12 +161,14 @@ LANGUAGES: dict[str, LanguageProfile] = {
         name="German",
         stt_language="de",
         tts_voice=os.getenv("DEEPGRAM_TTS_VOICE_DE", "aura-2-viktoria-de"),
+        tts_language="de",
     ),
     "en": LanguageProfile(
         code="en",
         name="English",
         stt_language="en-US",
         tts_voice=os.getenv("DEEPGRAM_TTS_VOICE_EN", "aura-2-andromeda-en"),
+        tts_language="en-US",
     ),
 }
 DEFAULT_LANGUAGE = "de"
