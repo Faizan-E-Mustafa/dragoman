@@ -29,6 +29,12 @@ LIVEKIT_API_SECRET = os.getenv("LIVEKIT_API_SECRET", "").strip()
 
 AGENT_NAME = os.getenv("BEHALF_AGENT_NAME", "behalf")
 
+# How the callee joins the room. `local` means the operator's own mic is the
+# callee (role-play); `telephony` will mean a real phone participant once the
+# SIP trunk lands in Phase 2.
+CALLEE_MODES = ("local", "telephony")
+CALLEE_MODE = (os.getenv("BEHALF_CALLEE_MODE") or "local").strip().lower()
+
 _db = os.getenv("BEHALF_DB", "")
 DB_PATH = Path(_db) if _db else ROOT / "behalf.db"
 if not DB_PATH.is_absolute():
@@ -48,6 +54,12 @@ def validation_errors() -> list[str]:
             f"BEHALF_PROFILE must be one of {', '.join(PROFILES)} (got {PROFILE!r})"
         )
         return errors
+
+    if CALLEE_MODE not in CALLEE_MODES:
+        errors.append(
+            "BEHALF_CALLEE_MODE must be one of "
+            f"{', '.join(CALLEE_MODES)} (got {CALLEE_MODE!r})"
+        )
 
     if not LIVEKIT_URL:
         errors.append("LIVEKIT_URL is required")

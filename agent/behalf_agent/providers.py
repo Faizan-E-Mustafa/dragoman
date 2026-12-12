@@ -68,3 +68,34 @@ def build_models(
     raise ValueError(
         f"unknown BEHALF_PROFILE {route!r}; expected one of {config.PROFILES}"
     )
+
+
+def build_instruction_stt(
+    operator: LanguageProfile, profile: str | None = None
+) -> stt.STT:
+    """STT for the operator's spoken instructions, in the operator's language.
+
+    This is deliberately a **second** instance: the session's STT is streaming
+    the callee in the call language, so reusing it would transcribe the operator
+    as if they were speaking the target language. Instructions are short, so a
+    one-shot transcription per clip is enough.
+    """
+    route = (profile or config.PROFILE).strip().lower()
+
+    if route == "cloud":
+        return inference.STT(
+            model=config.INFERENCE_STT_MODEL,
+            language=operator.stt_language,
+            api_key=config.LIVEKIT_API_KEY,
+            api_secret=config.LIVEKIT_API_SECRET,
+        )
+
+    if route == "selfhosted":
+        return deepgram.STT(
+            model="nova-3",
+            language=operator.stt_language,
+        )
+
+    raise ValueError(
+        f"unknown BEHALF_PROFILE {route!r}; expected one of {config.PROFILES}"
+    )

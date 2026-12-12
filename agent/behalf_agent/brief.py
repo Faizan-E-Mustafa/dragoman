@@ -36,6 +36,10 @@ class CallConfig:
     to_number: str = ""
     timezone: str = "Europe/Berlin"
     direction: str = "outbound"
+    # Which participant the agent should listen to. Local testing points this at
+    # the operator (who role-plays the callee); telephony points it at the SIP
+    # participant. Empty means "the first participant in the room".
+    callee_identity: str = ""
 
     @property
     def target(self):
@@ -43,7 +47,10 @@ class CallConfig:
 
     @property
     def operator(self):
-        return language(self.operator_language)
+        # The operator language is separate from the call language. Fall back to
+        # English (not the default German) when the code is unknown: an operator
+        # writing in an unsupported language should still be understood.
+        return language(self.operator_language, "en")
 
     @classmethod
     def from_job_metadata(cls, raw: str | None) -> "CallConfig | None":

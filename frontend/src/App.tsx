@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { CallToken } from './lib/types';
 import { Appointments } from './views/Appointments';
@@ -10,16 +10,32 @@ type Tab = 'new' | 'call' | 'appointments';
 export default function App() {
   const [tab, setTab] = useState<Tab>('new');
   const [call, setCall] = useState<CallToken | null>(null);
+  const [ended, setEnded] = useState(false);
+  // Callbacks from an unmounting LiveKitRoom can arrive after a new call has
+  // started; compare against the ref so a stale disconnect cannot end it.
+  const callRef = useRef<CallToken | null>(null);
+
+  // `call` stays set after a call ends so the transcript is still readable.
+  // It is only replaced when the operator starts a new call.
+  const active = !!call && !ended;
 
   const startCall = (c: CallToken) => {
+    callRef.current = c;
     setCall(c);
+    setEnded(false);
     setTab('call');
   };
 
-  const callEnded = () => {
-    setCall(null);
-    setTab('appointments');
+  const callEnded = (callId: string) => {
+    if (callRef.current?.call_id !== callId) return;
+    setEnded(true);
+    // Stay on the live view: the transcript is the reason the operator is here.
+    setTab('call');
   };
+
+  useEffect(() => {
+    callRef.current = call;
+  }, [call]);
 
   return (
     <div data-lk-theme="default" className="app">
@@ -28,21 +44,20 @@ export default function App() {
         <button
           className={tab === 'new' ? 'active' : ''}
           onClick={() => setTab('new')}
-          disabled={!!call}
+          disabled={active}
         >
           New call
         </button>
         <button
           className={tab === 'call' ? 'active' : ''}
           onClick={() => setTab('call')}
-          disabled={!call}
         >
-          Live{call ? '' : ' (none)'}
+          Live{ended ? ' (ended)' : ''}
         </button>
         <button
           className={tab === 'appointments' ? 'active' : ''}
           onClick={() => setTab('appointments')}
-          disabled={!!call}
+          disabled={active}
         >
           Appointments
         </button>
@@ -50,8 +65,27 @@ export default function App() {
 
       <main>
         {tab === 'new' && <NewCall onStart={startCall} />}
-        {tab === 'call' && call && <LiveCall call={call} onEnded={callEnded} />}
-        {tab === 'call' && !call && <p className="muted">No active call.</p>}
+        {call && (
+          // Kept mounted while another tab is open so the transcript survives
+          // the trip to Appointments and back. A new call gets a new key.
+          <div hidden={tab !== 'call'}>
+            <LiveCall
+              key={call.call_id}
+              call={call}
+              ended={ended}
+              onEnded={() => callEnded(call.call_id)}
+              onNewCall={() => setTab('new')}
+            />
+          </div>
+        )}
+        {tab === 'call' && !call && (
+          <div className="panel">
+            <h2>Live</h2>
+            <p className="muted">
+              No active call. Start one from <strong>New call</strong>.
+            </p>
+          </div>
+        )}
         {tab === 'appointments' && <Appointments />}
       </main>
     </div>

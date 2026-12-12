@@ -5,7 +5,7 @@ An AI voice agent that places a phone call **in a language you didn't write in**
 You write a brief in English. The agent dials the business as your **caller**: it
 discloses that it's an AI on your behalf, asks when they have availability,
 negotiates in German (or the other way round), and records what gets agreed. You
-watch a live English transcript and can type corrections mid-call.
+watch a live English transcript and can type or speak corrections mid-call.
 
 Status: **Phase 0 + Phase 1 implemented** (console mode and local browser
 dashboard), with two routes: LiveKit Cloud + Inference, or self-hosted LiveKit +
@@ -22,6 +22,7 @@ callee speech ──► Deepgram Nova-3 STT ────┘
                                           │
 final segments ──► LLM translate ──► operator.transcript.en ──► your screen
 typed instruction ──► operator.control ──► agent speaks it in German
+spoken instruction ──► operator.instruction.audio ──► operator STT ──┘
 ```
 
 - **LLM / STT / TTS**: depends on the route you pick (see below).
@@ -152,18 +153,41 @@ cd agent && uv run python ../scripts/smoke_call.py
 
 ## Using the dashboard
 
+The live panel shows a **Local test** or **Telephony** badge and a one-line
+explanation of who the callee is:
+
+- **Local test** (default) — you are the callee. Answer out loud as the
+  receptionist, then hold *Speak* when you want to direct the agent.
+- **Telephony** (Phase 2, `BEHALF_CALLEE_MODE=telephony`) — a real person answers
+  on the phone. You observe and direct; the callee hears only the agent. The
+  switch is wired now, but the SIP trunk itself is not built yet.
+
+Microphone capture needs a secure context: `localhost` (as served by Vite) or
+HTTPS. Opening the dashboard over plain HTTP from another machine will block both
+your call mic and *Speak*.
+
 1. **New call** — write the brief, set who's being called, pick the call language
    (German) and your language (English). *Start call*.
-2. You join the room as the **callee**: answer out loud as if you were the
-   receptionist. The agent is the *caller* — it discloses it's an AI on your
-   behalf, says why it's calling, and asks when you have availability. Propose a
-   time; it will confirm it back and then record it.
-3. **Live** shows an English transcript (German original underneath). Type in the
-   box to steer the agent:
-   - `<text>` — the agent says it, in German (queued behind whatever it's saying)
-   - `/note <text>` — silent context, not spoken
-   - `/end` — hang up
-4. **Appointments** lists what got booked.
+2. You join the room as the **callee** (local test): answer out loud as if you
+   were the receptionist. The agent is the *caller* — it discloses it's an AI on
+   your behalf, says why it's calling, and asks when you have availability.
+   Propose a time; it will confirm it back and then record it.
+3. **Live** shows an English transcript (German original underneath). Direct the
+   agent by voice or text:
+   - **Hold to speak** — hold the button, say it in *your* language, release. The
+     agent says it in the call language. Your mic is muted while you hold, and
+     local playback is muted too, so the agent's voice cannot leak into the
+     instruction transcript. (The callee still hears the agent normally.)
+   - **Say / Note** — *Say* makes the agent speak your instruction; *Note* keeps
+     it as silent context the agent can use later.
+   - `<text>` — the typed equivalent of Say; `/note <text>` is the typed
+     equivalent of Note; `/end` hangs up.
+   - Spoken instructions can never trigger `/end`: only typed text is parsed as
+     a command.
+4. **Appointments** lists what got booked. After a call ends, the **Live** tab
+   stays available and keeps the transcript on screen until you start another
+   call or reload — switch to Appointments and back without losing it. The
+   transcript is memory-only; nothing is written to disk.
 
 ## Console mode (no server, no browser, no phone)
 
@@ -188,7 +212,7 @@ agent/        LiveKit Agents worker (the voice agent)
     brief.py        English brief -> German-only system prompt
     tools.py        booking function tools
     calendar.py     SQLite calendar (system of record)
-    control.py      operator.control + operator.transcript.en topics
+    control.py      typed + spoken operator channel, transcript topic
     providers.py    model wiring per route (Inference vs Deepgram/OpenRouter)
     translation.py  target language -> English for the operator
     config.py       route, env, validation + language/voice mapping
@@ -204,6 +228,10 @@ infra/        livekit.yaml + the local livekit-server binary
 - **Dispatch carries the brief.** The backend mints the operator token with the
   brief as explicit agent-dispatch metadata; the agent reads it from job context.
   No shared global state.
+- **The agent listens to a named callee.** Dispatch metadata also carries
+  `callee_identity`, so the session binds to the intended participant instead of
+  whoever joined the room first. Locally it points at the operator; telephony
+  will point it at the SIP participant.
 - **No storage of conversations.** Only call metadata and the resulting booking.
 
 See `PLAN.md` for the full design and the phased roadmap (Phase 2 = Telnyx trunk

@@ -174,6 +174,6 @@ LANGUAGES: dict[str, LanguageProfile] = {
 DEFAULT_LANGUAGE = "de"
 
 
-def language(code: str | None) -> LanguageProfile:
-    """Resolve a language code to a profile, falling back to the default."""
-    return LANGUAGES.get((code or DEFAULT_LANGUAGE).lower(), LANGUAGES[DEFAULT_LANGUAGE])
+def language(code: str | None, default: str = DEFAULT_LANGUAGE) -> LanguageProfile:
+    """Resolve a language code to a profile, falling back to `default`."""
+    return LANGUAGES.get((code or default).lower(), LANGUAGES[default])

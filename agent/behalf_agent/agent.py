@@ -25,6 +25,7 @@ from livekit.agents import (
     llm,
 )
 from livekit.agents.beta import EndCallTool
+from livekit.agents.voice.room_io import RoomOptions
 from livekit.plugins import silero
 
 from . import config
@@ -36,7 +37,7 @@ from .brief import (
 )
 from .calendar import init_db
 from .control import ControlChannel
-from .providers import build_models
+from .providers import build_instruction_stt, build_models
 from .tools import AgentData, BookingTools
 from .translation import build_translator
 
@@ -69,12 +70,23 @@ async def behalf_agent(ctx: JobContext) -> None:
 
     cfg = CallConfig.from_job_metadata(ctx.job.metadata) or default_call_config()
 
+    # A second STT, in the operator's language, for spoken instructions. The
+    # session's STT is busy streaming the callee in the call language and cannot
+    # be reused. If it cannot be built, typed instructions still work.
+    instruction_stt = None
+    try:
+        instruction_stt = build_instruction_stt(cfg.operator)
+    except Exception:  # noqa: BLE001
+        logger.exception(
+            "voice instructions disabled: could not build the operator STT"
+        )
+
     # Register the operator channel before anything slow happens. Building the
     # session (loading the VAD model, opening provider connections) takes a
     # moment, and LiveKit does not buffer text streams — a line typed in that
     # window has no handler to land on. Registering first lets us buffer it and
     # replay it via `mark_ready()` once the session is actually running.
-    control = ControlChannel(cfg)
+    control = ControlChannel(cfg, instruction_stt=instruction_stt)
     control.register(ctx.room)
 
     await ctx.connect()
@@ -145,9 +157,20 @@ async def behalf_agent(ctx: JobContext) -> None:
 
     ctx.add_shutdown_callback(_log_usage)
 
+    # Bind the agent's ears to the callee, not just "whoever joined first".
+    # Local testing points this at the operator (who role-plays the callee);
+    # telephony will point it at the SIP participant. Without it, the operator
+    # would win the race and the agent would never hear the real callee.
+    start_kwargs = {}
+    if cfg.callee_identity:
+        start_kwargs["room_options"] = RoomOptions(
+            participant_identity=cfg.callee_identity
+        )
+
     await session.start(
         agent=BehalfAgent(data),
         room=ctx.room,
+        **start_kwargs,
     )
 
     # The session is running now: release any operator lines typed while we were

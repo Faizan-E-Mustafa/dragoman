@@ -8,7 +8,7 @@ import uuid
 from fastapi import APIRouter, HTTPException
 
 from . import db
-from .config import LIVEKIT_URL, PROFILE
+from .config import CALLEE_MODE, LIVEKIT_URL, PROFILE
 from .models import CallCreate, CallTokenOut
 from .tokens import operator_token
 
@@ -17,7 +17,7 @@ router = APIRouter(prefix="/api")
 
 @router.get("/health")
 def health() -> dict:
-    return {"ok": True, "profile": PROFILE}
+    return {"ok": True, "profile": PROFILE, "callee_mode": CALLEE_MODE}
 
 
 @router.post("/calls", response_model=CallTokenOut)
@@ -47,9 +47,26 @@ def create_call(body: CallCreate) -> CallTokenOut:
     token = operator_token(
         room=room,
         identity=f"operator-{call_id}",
-        call_metadata=body.model_dump(),
+        # The agent must know whose audio is the callee. Locally that is the
+        # operator (who role-plays the receptionist); telephony will replace it
+        # with the SIP participant's identity once the call is dialled.
+        call_metadata={
+            **body.model_dump(),
+            "callee_identity": (
+                f"operator-{call_id}" if CALLEE_MODE == "local" else ""
+            ),
+            "callee_mode": CALLEE_MODE,
+        },
     )
-    return CallTokenOut(call_id=call_id, room=room, url=LIVEKIT_URL, token=token)
+    return CallTokenOut(
+        call_id=call_id,
+        room=room,
+        url=LIVEKIT_URL,
+        token=token,
+        callee_mode=CALLEE_MODE,
+        target_language=body.target_language,
+        operator_language=body.operator_language,
+    )
 
 
 @router.get("/calls")

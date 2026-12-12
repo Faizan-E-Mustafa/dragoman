@@ -1,8 +1,14 @@
+export type CalleeMode = 'local' | 'telephony';
+
 export interface CallToken {
   call_id: string;
   room: string;
   url: string;
   token: string;
+  /** `local` = the operator's mic is the callee; `telephony` = a phone participant. */
+  callee_mode?: CalleeMode;
+  target_language?: string;
+  operator_language?: string;
 }
 
 export interface CallCreate {

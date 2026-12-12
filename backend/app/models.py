@@ -29,3 +29,6 @@ class CallTokenOut(BaseModel):
     room: str
     url: str
     token: str
+    callee_mode: str
+    target_language: str
+    operator_language: str
