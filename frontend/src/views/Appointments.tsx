@@ -1,65 +1,253 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  CalendarDays,
+  CalendarPlus,
+  Clock,
+  PhoneOutgoing,
+  RefreshCw,
+  X,
+} from 'lucide-react';
 
+import { Badge, type BadgeTone } from '../components/ui/Badge';
+import { Button } from '../components/ui/Button';
+import { Card, CardHeader } from '../components/ui/Card';
+import { EmptyState } from '../components/ui/EmptyState';
+import { Skeleton } from '../components/ui/Skeleton';
+import { useToast } from '../components/ui/Toast';
 import { listAppointments } from '../lib/api';
 import type { Appointment } from '../lib/types';
 
-function fmt(iso: string) {
-  try {
-    return new Date(iso).toLocaleString();
-  } catch {
-    return iso;
-  }
+function parseDate(iso: string) {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? null : date;
 }
 
-export function Appointments() {
+function fmt(iso: string) {
+  const date = parseDate(iso);
+  if (!date) return iso;
+  return date.toLocaleString(undefined, {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function relative(iso: string) {
+  const date = parseDate(iso);
+  if (!date) return '';
+  const diff = date.getTime() - Date.now();
+  const abs = Math.abs(diff);
+  const unit = abs < 60_000 ? 'second' : abs < 3_600_000 ? 'minute' : abs < 86_400_000 ? 'hour' : 'day';
+  const divisor =
+    unit === 'second' ? 1000 : unit === 'minute' ? 60_000 : unit === 'hour' ? 3_600_000 : 86_400_000;
+  return new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }).format(
+    Math.round(diff / divisor),
+    unit,
+  );
+}
+
+function statusTone(status: string): BadgeTone {
+  const value = status.toLowerCase();
+  if (['confirmed', 'booked', 'scheduled', 'accepted'].includes(value)) return 'success';
+  if (['cancelled', 'canceled', 'declined', 'no-show'].includes(value)) return 'danger';
+  if (['pending', 'tentative', 'rescheduling'].includes(value)) return 'warn';
+  return 'neutral';
+}
+
+function sortRows(rows: Appointment[]) {
+  const now = Date.now();
+  return [...rows].sort((a, b) => {
+    const left = parseDate(a.start_time)?.getTime() ?? Number.MAX_SAFE_INTEGER;
+    const right = parseDate(b.start_time)?.getTime() ?? Number.MAX_SAFE_INTEGER;
+    const leftUpcoming = left >= now;
+    const rightUpcoming = right >= now;
+    if (leftUpcoming !== rightUpcoming) return leftUpcoming ? -1 : 1;
+    return leftUpcoming ? left - right : right - left;
+  });
+}
+
+export function Appointments({ onStartCall }: { onStartCall: () => void }) {
+  const toast = useToast();
   const [rows, setRows] = useState<Appointment[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = async () => {
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
     try {
-      setRows(await listAppointments());
+      setRows(sortRows(await listAppointments()));
     } catch (e) {
-      setError(String(e));
+      const message = String(e);
+      setError(message);
+      toast({
+        tone: 'error',
+        title: 'Could not load appointments',
+        description: 'Check the backend is running and try again.',
+      });
+    } finally {
+      setLoading(false);
     }
-  };
+  }, [toast]);
 
   useEffect(() => {
     void load();
-  }, []);
+  }, [load]);
+
+  const upcoming = rows.filter((row) => {
+    const date = parseDate(row.start_time);
+    return date ? date.getTime() >= Date.now() : true;
+  }).length;
 
   return (
-    <div className="panel">
-      <div className="row space-between">
-        <h2>Appointments</h2>
-        <button onClick={load}>Refresh</button>
+    <div className="animate-in space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold tracking-[-0.02em] text-text">Appointments</h1>
+          <p className="mt-1 max-w-2xl text-sm text-muted">
+            Everything the agent booked on your behalf, straight from the local calendar.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 text-xs text-muted">
+          <CalendarDays className="size-4 text-faint" aria-hidden />
+          {rows.length === 0
+            ? 'No bookings'
+            : `${upcoming} upcoming · ${rows.length} total`}
+        </div>
       </div>
-      {error && <div className="error">{error}</div>}
-      {rows.length === 0 ? (
-        <p className="muted">No bookings yet.</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>When</th>
-              <th>Title</th>
-              <th>Attendee</th>
-              <th>Call</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.id}>
-                <td>{fmt(r.start_time)}</td>
-                <td>{r.title}</td>
-                <td>{r.attendee_name || '—'}</td>
-                <td className="muted small">{r.call_id || '—'}</td>
-                <td>{r.status}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+
+      <Card className="overflow-hidden">
+        <CardHeader
+          className="pb-5"
+          title="Booked calls"
+          description="Upcoming first, then most recent. Times are in your local timezone."
+          actions={
+            <Button variant="secondary" size="sm" onClick={() => void load()} loading={loading}>
+              {!loading && <RefreshCw className="size-3.5" aria-hidden />}
+              Refresh
+            </Button>
+          }
+        />
+
+        <div className="border-t border-border">
+          {error && (
+            <div className="m-4 flex items-start gap-3 rounded-control border border-danger/35 bg-danger/10 px-3.5 py-3 text-[13px] text-danger">
+              <span className="min-w-0 flex-1 break-words">{error}</span>
+              <button
+                type="button"
+                onClick={() => setError(null)}
+                className="rounded p-0.5 transition-colors hover:bg-danger/15"
+                aria-label="Dismiss error"
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            </div>
+          )}
+
+          {loading && rows.length === 0 ? (
+            <div className="space-y-3 p-5" aria-label="Loading appointments">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <div key={index} className="flex items-center gap-4">
+                  <Skeleton className="h-4 w-38" />
+                  <Skeleton className="h-4 flex-1" />
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-4 w-16" />
+                </div>
+              ))}
+            </div>
+          ) : rows.length === 0 ? (
+            <EmptyState
+              icon={CalendarPlus}
+              title="No bookings yet"
+              description="When the agent agrees a time on a call, the appointment appears here automatically."
+              action={
+                <Button variant="primary" onClick={onStartCall}>
+                  <PhoneOutgoing className="size-4" aria-hidden />
+                  Start a call
+                </Button>
+              }
+            />
+          ) : (
+            <>
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-border text-left text-xs text-faint">
+                      <th className="px-5 py-2.5 font-medium">When</th>
+                      <th className="px-5 py-2.5 font-medium">Title</th>
+                      <th className="px-5 py-2.5 font-medium">Attendee</th>
+                      <th className="px-5 py-2.5 font-medium">Call</th>
+                      <th className="px-5 py-2.5 font-medium">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((row) => (
+                      <tr
+                        key={row.id}
+                        className="border-b border-border/70 transition-colors last:border-0 hover:bg-white/[0.02]"
+                      >
+                        <td className="whitespace-nowrap px-5 py-3.5">
+                          <div className="text-text">{fmt(row.start_time)}</div>
+                          <div className="mt-0.5 text-xs text-faint">
+                            {relative(row.start_time)}
+                            {row.duration_min ? ` · ${row.duration_min} min` : ''}
+                          </div>
+                        </td>
+                        <td className="px-5 py-3.5 text-text">{row.title}</td>
+                        <td className="px-5 py-3.5 text-muted">{row.attendee_name || '—'}</td>
+                        <td className="px-5 py-3.5">
+                          {row.call_id ? (
+                            <span
+                              className="block max-w-28 truncate font-mono text-xs text-faint"
+                              title={row.call_id}
+                            >
+                              {row.call_id}
+                            </span>
+                          ) : (
+                            <span className="text-faint">—</span>
+                          )}
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <Badge tone={statusTone(row.status)}>{row.status}</Badge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <ul className="divide-y divide-border/70 md:hidden">
+                {rows.map((row) => (
+                  <li key={row.id} className="space-y-2 px-5 py-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium text-text">{row.title}</div>
+                        <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
+                          <Clock className="size-3.5 shrink-0 text-faint" aria-hidden />
+                          {fmt(row.start_time)}
+                          {row.duration_min ? ` · ${row.duration_min} min` : ''}
+                        </div>
+                      </div>
+                      <Badge tone={statusTone(row.status)}>{row.status}</Badge>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-faint">
+                      {row.attendee_name && <span>{row.attendee_name}</span>}
+                      <span>{relative(row.start_time)}</span>
+                      {row.call_id && (
+                        <span className="font-mono" title={row.call_id}>
+                          {row.call_id}
+                        </span>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      </Card>
     </div>
   );
 }

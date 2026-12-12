@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   LiveKitRoom,
   RoomAudioRenderer,
@@ -12,7 +12,32 @@ import {
   Track,
   type TextStreamReader,
 } from 'livekit-client';
+import {
+  ArrowDown,
+  Bot,
+  CalendarDays,
+  Hand,
+  Info,
+  MessageSquareText,
+  Mic,
+  MicOff,
+  PhoneOff,
+  Plus,
+  Send,
+  StickyNote,
+  Volume2,
+  type LucideIcon,
+} from 'lucide-react';
 
+import { Badge } from '../components/ui/Badge';
+import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { EmptyState } from '../components/ui/EmptyState';
+import { Input } from '../components/ui/Input';
+import { Spinner } from '../components/ui/Spinner';
+import { StatusDot, type StatusTone } from '../components/ui/StatusDot';
+import { useToast } from '../components/ui/Toast';
+import { cn } from '../lib/cn';
 import { endCall } from '../lib/api';
 import type { CallToken, TranscriptLine } from '../lib/types';
 
@@ -31,17 +56,55 @@ type Pending =
   | { kind: 'text'; text: string }
   | { kind: 'audio'; bytes: Uint8Array; mime: string; mode: InstructionMode };
 
-const ROLE_LABEL: Record<TranscriptLine['role'], string> = {
-  agent: 'Agent',
-  callee: 'Callee',
-  operator: 'You',
+type DisplayLine = TranscriptLine & { at: number };
+
+const ROLE: Record<
+  TranscriptLine['role'],
+  { label: string; icon: LucideIcon; color: string; border: string; bg: string }
+> = {
+  agent: {
+    label: 'Agent',
+    icon: Bot,
+    color: 'text-accent',
+    border: 'border-accent/45',
+    bg: 'bg-accent/[0.045]',
+  },
+  callee: {
+    label: 'Callee',
+    icon: Hand,
+    color: 'text-muted',
+    border: 'border-border-strong',
+    bg: 'bg-white/[0.02]',
+  },
+  operator: {
+    label: 'You',
+    icon: Volume2,
+    color: 'text-warn',
+    border: 'border-warn/45',
+    bg: 'bg-warn/[0.045]',
+  },
 };
+
+const MODES: { value: InstructionMode; label: string; icon: LucideIcon }[] = [
+  { value: 'say', label: 'Say', icon: Volume2 },
+  { value: 'note', label: 'Note', icon: StickyNote },
+];
 
 /** Pick a container the browser can record and the agent can decode. */
 function pickMimeType(): string {
   if (typeof MediaRecorder === 'undefined') return '';
   const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
   return candidates.find((type) => MediaRecorder.isTypeSupported(type)) ?? '';
+}
+
+function formatDuration(seconds: number) {
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  return minutes > 0 ? `${minutes}m ${rest}s` : `${rest}s`;
+}
+
+function clock(at: number) {
+  return new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
 /**
@@ -54,11 +117,13 @@ export function LiveCall({
   ended,
   onEnded,
   onNewCall,
+  onViewAppointments,
 }: {
   call: CallToken;
   ended: boolean;
   onEnded: () => void;
   onNewCall: () => void;
+  onViewAppointments: () => void;
 }) {
   return (
     <LiveKitRoom
@@ -74,6 +139,7 @@ export function LiveCall({
         ended={ended}
         onEnded={onEnded}
         onNewCall={onNewCall}
+        onViewAppointments={onViewAppointments}
       />
     </LiveKitRoom>
   );
@@ -84,11 +150,13 @@ function CallContents({
   ended,
   onEnded,
   onNewCall,
+  onViewAppointments,
 }: {
   call: CallToken;
   ended: boolean;
   onEnded: () => void;
   onNewCall: () => void;
+  onViewAppointments: () => void;
 }) {
   const [recording, setRecording] = useState(false);
   return (
@@ -104,6 +172,7 @@ function CallContents({
         setRecording={setRecording}
         onEnded={onEnded}
         onNewCall={onNewCall}
+        onViewAppointments={onViewAppointments}
       />
     </>
   );
@@ -116,6 +185,7 @@ function CallPanel({
   setRecording,
   onEnded,
   onNewCall,
+  onViewAppointments,
 }: {
   call: CallToken;
   ended: boolean;
@@ -123,21 +193,26 @@ function CallPanel({
   setRecording: (value: boolean) => void;
   onEnded: () => void;
   onNewCall: () => void;
+  onViewAppointments: () => void;
 }) {
   const room = useRoomContext();
   const connectionState = useConnectionState();
   const calleeMode = call.callee_mode ?? 'local';
+  const toast = useToast();
 
-  const [lines, setLines] = useState<TranscriptLine[]>([]);
+  const [lines, setLines] = useState<DisplayLine[]>([]);
   const [input, setInput] = useState('');
   const [micOn, setMicOn] = useState(true);
   const [agentReady, setAgentReady] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [agentSpeaking, setAgentSpeaking] = useState(false);
   const [instructionMode, setInstructionMode] = useState<InstructionMode>('say');
   const [transcribing, setTranscribing] = useState(false);
+  const [pinned, setPinned] = useState(true);
+  const [endedAt, setEndedAt] = useState<number | null>(null);
 
   const counter = useRef(0);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const startedAt = useRef(Date.now());
 
   // Lines/audio typed or spoken before the agent has joined the room. LiveKit
   // does not buffer streams for a participant that is not there yet, so hold
@@ -160,13 +235,43 @@ function CallPanel({
   const onEndedRef = useRef(onEnded);
   const agentSeen = useRef(false);
 
+  const notifyError = useCallback(
+    (message: string) => {
+      toast({
+        tone: 'error',
+        title: 'Something went wrong',
+        description: message,
+      });
+    },
+    [toast],
+  );
+
   useEffect(() => {
     endedRef.current = ended;
   }, [ended]);
 
   useEffect(() => {
+    if (ended) setEndedAt((value) => value ?? Date.now());
+  }, [ended]);
+
+  useEffect(() => {
     onEndedRef.current = onEnded;
   }, [onEnded]);
+
+  // Track whether the agent itself is producing audio, so the transcript can
+  // show a live "speaking" cue without guessing from text arrival.
+  useEffect(() => {
+    const update = () => {
+      setAgentSpeaking(
+        room.activeSpeakers.some((participant) => participant.kind === ParticipantKind.AGENT),
+      );
+    };
+    room.on(RoomEvent.ActiveSpeakersChanged, update);
+    update();
+    return () => {
+      room.off(RoomEvent.ActiveSpeakersChanged, update);
+    };
+  }, [room]);
 
   const sendControl = async (text: string) => {
     // Never `lk.chat`: that channel is the callee's. Use our own topic.
@@ -204,7 +309,7 @@ function CallPanel({
           if (item.kind === 'text') await sendControl(item.text);
           else await sendInstruction(item.bytes, item.mime, item.mode);
         } catch (e) {
-          setError(String(e));
+          notifyError(String(e));
         }
       }
     };
@@ -224,7 +329,10 @@ function CallPanel({
       try {
         const data = JSON.parse(await reader.readAll()) as Omit<TranscriptLine, 'id'>;
         counter.current += 1;
-        setLines((prev) => [...prev, { ...data, id: String(counter.current) }]);
+        setLines((prev) => [
+          ...prev,
+          { ...data, id: String(counter.current), at: Date.now() },
+        ]);
       } catch {
         /* ignore malformed frames */
       }
@@ -248,7 +356,7 @@ function CallPanel({
         }
         setTranscribing(false);
         if (data.error) {
-          setError(data.error);
+          notifyError(data.error);
           return;
         }
         const text = (data.text ?? '').trim();
@@ -257,7 +365,13 @@ function CallPanel({
         counter.current += 1;
         setLines((prev) => [
           ...prev,
-          { id: String(counter.current), role: 'operator', original: text, english: text },
+          {
+            id: String(counter.current),
+            role: 'operator',
+            original: text,
+            english: text,
+            at: Date.now(),
+          },
         ]);
       } catch {
         setTranscribing(false);
@@ -265,11 +379,24 @@ function CallPanel({
     };
     room.registerTextStreamHandler(INSTRUCTION_TEXT_TOPIC, handler);
     return () => room.unregisterTextStreamHandler(INSTRUCTION_TEXT_TOPIC);
-  }, [room]);
+  }, [room, notifyError]);
+
+  const scrollToBottom = useCallback((behavior: ScrollBehavior = 'smooth') => {
+    const element = scrollRef.current;
+    if (!element) return;
+    element.scrollTo({ top: element.scrollHeight, behavior });
+  }, []);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [lines]);
+    if (pinned) scrollToBottom(lines.length > 1 ? 'smooth' : 'auto');
+  }, [lines, pinned, scrollToBottom]);
+
+  const onTranscriptScroll = () => {
+    const element = scrollRef.current;
+    if (!element) return;
+    const distance = element.scrollHeight - element.scrollTop - element.clientHeight;
+    setPinned(distance < 80);
+  };
 
   // Stop any capture if the panel unmounts (call ended, tab closed).
   useEffect(
@@ -333,7 +460,7 @@ function CallPanel({
     const type = chunks[0]?.type || mime || 'audio/webm';
     const blob = new Blob(chunks, { type });
     if (blob.size < 512) {
-      setError('That was too short — hold the button while you speak.');
+      notifyError('That was too short — hold the button while you speak.');
       return;
     }
 
@@ -356,7 +483,7 @@ function CallPanel({
       await sendInstruction(bytes, type, mode);
     } catch (e) {
       setTranscribing(false);
-      setError(String(e));
+      notifyError(String(e));
     }
   };
 
@@ -383,16 +510,8 @@ function CallPanel({
     stopRecording();
   };
 
-  const startHold = async (event: React.PointerEvent<HTMLButtonElement>) => {
-    if (ended) return;
-    if (event.button !== 0) return;
-    if (holding.current || transcribing) return;
-    event.preventDefault();
-    try {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    } catch {
-      /* older browsers: pointerup on the button is enough */
-    }
+  const beginCapture = async () => {
+    if (endedRef.current || holding.current || transcribing) return;
 
     holding.current = true;
     // Mute playback immediately, even while the permission prompt is open.
@@ -406,7 +525,7 @@ function CallPanel({
     } catch (e) {
       holding.current = false;
       setRecording(false);
-      setError(`Microphone unavailable: ${String(e)}`);
+      notifyError(`Microphone unavailable: ${String(e)}`);
       return;
     }
 
@@ -440,7 +559,7 @@ function CallPanel({
       await restoreMic();
       setRecording(false);
       holding.current = false;
-      setError(`Recorder unavailable: ${String(e)}`);
+      notifyError(`Recorder unavailable: ${String(e)}`);
       return;
     }
 
@@ -458,6 +577,31 @@ function CallPanel({
     stopTimerRef.current = window.setTimeout(stopRecording, MAX_RECORD_MS);
   };
 
+  const startHold = async (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (ended || event.button !== 0) return;
+    if (holding.current || transcribing) return;
+    event.preventDefault();
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      /* older browsers: pointerup on the button is enough */
+    }
+    await beginCapture();
+  };
+
+  const onTalkKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== ' ' && event.key !== 'Enter') return;
+    if (event.repeat) return;
+    event.preventDefault();
+    void beginCapture();
+  };
+
+  const onTalkKeyUp = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== ' ' && event.key !== 'Enter') return;
+    event.preventDefault();
+    if (holding.current) releaseHold();
+  };
+
   const inject = async () => {
     if (ended) return;
     const text = input.trim();
@@ -468,7 +612,13 @@ function CallPanel({
     counter.current += 1;
     setLines((prev) => [
       ...prev,
-      { id: String(counter.current), role: 'operator', original: text, english: text },
+      {
+        id: String(counter.current),
+        role: 'operator',
+        original: text,
+        english: text,
+        at: Date.now(),
+      },
     ]);
     if (!agentReady) {
       pending.current.push({ kind: 'text', text });
@@ -477,7 +627,7 @@ function CallPanel({
     try {
       await sendControl(text);
     } catch (e) {
-      setError(String(e));
+      notifyError(String(e));
     }
   };
 
@@ -487,7 +637,7 @@ function CallPanel({
       await room.localParticipant.setMicrophoneEnabled(!micOn);
       setMicOn((value) => !value);
     } catch (e) {
-      setError(String(e));
+      notifyError(String(e));
     }
   };
 
@@ -501,159 +651,353 @@ function CallPanel({
     await room.disconnect();
   };
 
+  const statusTone: StatusTone = ended
+    ? 'idle'
+    : connectionState === ConnectionState.Connected
+      ? 'ok'
+      : connectionState === ConnectionState.Disconnected
+        ? 'danger'
+        : 'warn';
+
+  const duration =
+    endedAt !== null
+      ? formatDuration(Math.max(0, Math.floor((endedAt - startedAt.current) / 1000)))
+      : null;
+
   return (
-    <div className="panel">
-      <header className="panel-header">
-        <div>
-          <strong>Live call</strong> <span className="muted">{call.room}</span>{' '}
-          <span className={`badge ${calleeMode}`}>
-            {calleeMode === 'telephony' ? 'Telephony' : 'Local test'}
-          </span>
+    <Card className="animate-in overflow-hidden">
+      <header className="flex flex-col gap-3 border-b border-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-[15px] font-semibold tracking-[-0.01em] text-text">
+              Live call
+            </h1>
+            <Badge tone={calleeMode === 'telephony' ? 'accent' : 'neutral'}>
+              {calleeMode === 'telephony' ? 'Telephony' : 'Local test'}
+            </Badge>
+            <span
+              className="max-w-48 truncate font-mono text-[11px] text-faint sm:max-w-none"
+              title={call.room}
+            >
+              {call.room}
+            </span>
+          </div>
+          <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted">
+            <span className="inline-flex items-center gap-1.5">
+              <StatusDot tone={statusTone} pulse={!ended && agentSpeaking} />
+              <span className={!ended ? 'capitalize' : undefined}>
+                {ended ? 'Call ended' : connectionState}
+              </span>
+            </span>
+            <span className="text-faint">·</span>
+            <span>{agentReady ? 'Agent in room' : 'Waiting for the agent'}</span>
+            {!ended && agentSpeaking && (
+              <>
+                <span className="text-faint">·</span>
+                <span className="text-accent">Agent speaking</span>
+              </>
+            )}
+          </div>
         </div>
-        <div className="row">
-          <span className={`dot ${connectionState === ConnectionState.Connected ? 'ok' : ''}`} />
-          <span className="muted">{ended ? 'Call ended' : connectionState}</span>
-          <button
+
+        <div className="flex shrink-0 items-center gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={toggleMic}
-            className={micOn ? '' : 'warn'}
             disabled={recording || ended}
+            aria-pressed={micOn}
+            className={!micOn ? 'text-warn' : undefined}
           >
+            {micOn ? (
+              <Mic className="size-3.5" aria-hidden />
+            ) : (
+              <MicOff className="size-3.5" aria-hidden />
+            )}
             {micOn ? 'Mic on' : 'Mic off'}
-          </button>
+          </Button>
           {ended ? (
-            <button onClick={onNewCall}>New call</button>
+            <Button variant="primary" size="sm" onClick={onNewCall}>
+              <Plus className="size-3.5" aria-hidden />
+              New call
+            </Button>
           ) : (
-            <button className="danger" onClick={hangUp}>
+            <Button variant="danger" size="sm" onClick={() => void hangUp()}>
+              <PhoneOff className="size-3.5" aria-hidden />
               End call
-            </button>
+            </Button>
           )}
         </div>
       </header>
 
-      {ended ? (
-        <div className="notice ended">
-          <strong>Call ended.</strong> The transcript stays on this tab until you start
-          another call or reload. Appointments are in the <strong>Appointments</strong>{' '}
-          tab.
-        </div>
-      ) : (
-        <div className={`notice ${calleeMode}`}>
+      {!ended && (
+        <div className="flex items-start gap-2.5 border-b border-border bg-raised/40 px-4 py-2.5 text-xs leading-relaxed text-muted sm:px-5">
+          <Info className="mt-0.5 size-3.5 shrink-0 text-faint" aria-hidden />
           {calleeMode === 'telephony' ? (
-            <>
-              <strong>Telephony.</strong> The callee is a real phone participant: they
-              hear only the agent, and you observe and direct. Hold <em>Speak</em> to
-              steer the agent — your voice never reaches the callee. SIP is Phase 2, so
-              until a phone leg is connected the agent waits after its greeting.
-            </>
+            <p>
+              <strong className="font-medium text-text">Telephony.</strong> The callee is
+              a real phone participant and hears only the agent. Hold{' '}
+              <em>Talk</em> to steer it; your voice never reaches the callee.
+            </p>
           ) : (
-            <>
-              <strong>Local test.</strong> You are the callee: answer out loud as the
-              receptionist, or hold <em>Speak</em> to direct the agent. While you hold, the
-              agent cannot hear you — release to send.
-            </>
+            <p>
+              <strong className="font-medium text-text">Local test.</strong> You play the
+              callee: answer out loud, or hold <em>Talk</em> to direct the agent. While
+              you hold, the agent cannot hear you.
+            </p>
           )}
         </div>
       )}
 
-      {error && <div className="error">{error}</div>}
-
-      <div className="transcript">
-        {lines.length === 0 && (
-          <p className="muted">
-            {ended ? (
-              'No transcript was captured for this call.'
-            ) : (
-              <>
-                Waiting for the agent to start…{' '}
-                {calleeMode === 'telephony'
-                  ? 'The callee joins from the phone.'
-                  : 'Answer out loud as if you were the receptionist.'}
-              </>
-            )}
-          </p>
-        )}
-        {lines.map((line) => (
-          <div key={line.id} className={`line ${line.role}`}>
-            <span className="role">{ROLE_LABEL[line.role]}</span>
-            <div>
-              <div className="english">{line.english || line.original}</div>
-              {line.english && line.english !== line.original && (
-                <div className="original">{line.original}</div>
-              )}
-            </div>
-          </div>
-        ))}
-        <div ref={bottomRef} />
+      <div className="flex items-center justify-between border-b border-border px-4 py-2 sm:px-5">
+        <div className="flex items-center gap-2 text-xs text-muted">
+          <MessageSquareText className="size-3.5 text-faint" aria-hidden />
+          English transcript
+        </div>
+        <span className="text-[11px] text-faint">
+          {lines.length} {lines.length === 1 ? 'line' : 'lines'}
+        </span>
       </div>
 
-      {!ended && (
-        <>
-          <div className="instruction-row">
-            <select
+      <div className="relative">
+        <div
+          ref={scrollRef}
+          onScroll={onTranscriptScroll}
+          role="log"
+          aria-live="polite"
+          aria-label="Live transcript"
+          tabIndex={0}
+          className="h-[360px] space-y-4 overflow-y-auto px-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/40 sm:h-[440px] sm:px-5"
+        >
+          {lines.length === 0 ? (
+            <EmptyState
+              icon={MessageSquareText}
+              title={ended ? 'No transcript was captured' : 'Waiting for the agent to start…'}
+              description={
+                ended
+                  ? 'This call ended before any translated lines arrived.'
+                  : calleeMode === 'telephony'
+                    ? 'The callee joins from the phone. The transcript appears as they speak.'
+                    : 'Answer out loud as if you were the receptionist. The transcript appears as you speak.'
+              }
+            />
+          ) : (
+            lines.map((line) => {
+              const meta = ROLE[line.role];
+              const Icon = meta.icon;
+              return (
+                <div key={line.id} className="flex gap-3">
+                  <div
+                    className={cn(
+                      'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-raised',
+                      meta.color,
+                    )}
+                  >
+                    <Icon className="size-3.5" aria-hidden />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline gap-2">
+                      <span className={cn('text-xs font-medium', meta.color)}>
+                        {meta.label}
+                      </span>
+                      <time className="font-mono text-[10px] text-faint">
+                        {clock(line.at)}
+                      </time>
+                    </div>
+                    <div
+                      className={cn(
+                        'mt-1 rounded-control border-l-2 py-1.5 pl-3 pr-2',
+                        meta.border,
+                        meta.bg,
+                      )}
+                    >
+                      <p className="text-sm leading-relaxed text-text">
+                        {line.english || line.original}
+                      </p>
+                      {line.english && line.english !== line.original && (
+                        <p className="mt-1 text-[13px] italic leading-relaxed text-muted">
+                          {line.original}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {!pinned && lines.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setPinned(true);
+              scrollToBottom();
+            }}
+            className="absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-border-strong bg-raised px-3 py-1 text-xs text-text shadow-lg transition-colors hover:bg-hover"
+          >
+            <ArrowDown className="size-3.5" aria-hidden />
+            Jump to latest
+          </button>
+        )}
+      </div>
+
+      {!ended ? (
+        <div className="border-t border-border px-4 py-4 sm:px-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div
+              role="group"
               aria-label="Voice instruction mode"
-              value={instructionMode}
-              disabled={recording || transcribing}
-              onChange={(event) => {
-                const mode = event.target.value as InstructionMode;
-                modeRef.current = mode;
-                setInstructionMode(mode);
-              }}
+              className="inline-flex rounded-control border border-border bg-bg/60 p-0.5"
             >
-              <option value="say">Say</option>
-              <option value="note">Note</option>
-            </select>
+              {MODES.map(({ value, label, icon: Icon }) => {
+                const active = instructionMode === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={active}
+                    disabled={recording || transcribing}
+                    onClick={() => {
+                      modeRef.current = value;
+                      setInstructionMode(value);
+                    }}
+                    className={cn(
+                      'inline-flex h-7 items-center gap-1.5 rounded-[6px] px-2.5 text-xs font-medium transition-colors disabled:opacity-50',
+                      active
+                        ? 'bg-raised text-text shadow-sm'
+                        : 'text-muted hover:text-text',
+                    )}
+                  >
+                    <Icon className="size-3.5" aria-hidden />
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-faint">
+              {instructionMode === 'say'
+                ? 'The agent says it on the call, in the call language.'
+                : 'Silent context: the agent does not say it out loud.'}
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-2 sm:flex-row">
             <button
               type="button"
-              className={`speak ${recording ? 'recording' : ''}`}
+              className={cn(
+                'inline-flex h-12 select-none items-center justify-center gap-2 rounded-control border px-5 text-sm font-medium transition-colors touch-none',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
+                'disabled:cursor-progress disabled:opacity-60 sm:w-60 sm:shrink-0',
+                recording
+                  ? 'border-danger/60 bg-danger/15 text-danger'
+                  : transcribing
+                    ? 'border-border bg-raised text-muted'
+                    : 'border-accent/50 bg-accent/10 text-accent hover:bg-accent/15 active:bg-accent/20',
+              )}
               onPointerDown={startHold}
               onPointerUp={releaseHold}
               onPointerCancel={releaseHold}
               onLostPointerCapture={releaseHold}
+              onKeyDown={onTalkKeyDown}
+              onKeyUp={onTalkKeyUp}
               onContextMenu={(event) => event.preventDefault()}
               disabled={transcribing}
+              aria-label="Hold to speak an instruction"
             >
-              {recording
-                ? '● Listening — release to send'
-                : transcribing
-                  ? 'Transcribing…'
-                  : 'Hold to speak'}
+              {recording ? (
+                <>
+                  <StatusDot tone="danger" pulse />
+                  <span>Listening — release to send</span>
+                </>
+              ) : transcribing ? (
+                <>
+                  <Spinner className="size-4" />
+                  <span>Transcribing…</span>
+                </>
+              ) : (
+                <>
+                  <Mic className="size-4" aria-hidden />
+                  <span>Hold to speak</span>
+                </>
+              )}
             </button>
-            <span className="muted small">
-              {instructionMode === 'say'
-                ? 'The agent says it on the call, in the call language.'
-                : 'Silent context: the agent does not say it out loud.'}
-            </span>
+
+            <div className="flex flex-1 gap-2">
+              <Input
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') void inject();
+                }}
+                placeholder="Or type what the agent should say…"
+                aria-label="Typed instruction"
+                className="h-12"
+                disabled={ended}
+              />
+              <Button
+                variant="primary"
+                className="h-12 shrink-0 px-4"
+                onClick={() => void inject()}
+                disabled={!input.trim()}
+                aria-label="Send instruction"
+              >
+                <Send className="size-4" aria-hidden />
+                <span className="hidden sm:inline">Send</span>
+              </Button>
+            </div>
           </div>
 
-          <div className="composer">
-            <input
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') void inject();
-              }}
-              placeholder="Or type what the agent should say…  (or /note, /end)"
-            />
-            <button onClick={inject}>Send</button>
-          </div>
-          <p className="muted small">
+          <p className="mt-2.5 text-[11px] leading-relaxed text-faint">
             {agentReady ? (
               <>
                 Typed and spoken lines both queue behind the agent's current sentence.{' '}
-                <code>/note …</code> is silent context. <code>/end</code> hangs up.
+                <code className="rounded bg-bg/70 px-1 py-0.5 font-mono text-[10px]">
+                  /note …
+                </code>{' '}
+                is silent context.{' '}
+                <code className="rounded bg-bg/70 px-1 py-0.5 font-mono text-[10px]">
+                  /end
+                </code>{' '}
+                hangs up.
               </>
             ) : (
               <>Connecting the agent — anything you type or say now is sent the moment it joins.</>
             )}
           </p>
-        </>
+        </div>
+      ) : (
+        <div className="border-t border-border px-4 py-4 sm:px-5">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 items-center justify-center rounded-full border border-border bg-raised text-muted">
+                <PhoneOff className="size-4" aria-hidden />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-text">Call ended</p>
+                <p className="text-xs text-muted">
+                  {duration ? `${duration} · ` : ''}
+                  {lines.length} transcript {lines.length === 1 ? 'line' : 'lines'}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="secondary" onClick={onViewAppointments}>
+                <CalendarDays className="size-4" aria-hidden />
+                View appointments
+              </Button>
+              <Button variant="primary" onClick={onNewCall}>
+                <Plus className="size-4" aria-hidden />
+                New call
+              </Button>
+            </div>
+          </div>
+          <p className="mt-3 text-[11px] text-faint">
+            The transcript is kept in memory only. Starting another call or reloading the
+            page clears it.
+          </p>
+        </div>
       )}
-      {ended && (
-        <p className="muted small">
-          The transcript is kept in memory only. Starting another call or reloading the
-          page clears it.
-        </p>
-      )}
-    </div>
+    </Card>
   );
 }

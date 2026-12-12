@@ -1,5 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  CalendarDays,
+  Languages,
+  PhoneIncoming,
+  PhoneOutgoing,
+  Radio,
+} from 'lucide-react';
 
+import { Badge } from './components/ui/Badge';
+import { StatusDot } from './components/ui/StatusDot';
+import { Tabs, type TabItem } from './components/ui/Tabs';
+import { ToastProvider } from './components/ui/Toast';
+import { TooltipProvider } from './components/ui/Tooltip';
+import { EmptyState } from './components/ui/EmptyState';
+import { Card } from './components/ui/Card';
 import type { CallToken } from './lib/types';
 import { Appointments } from './views/Appointments';
 import { LiveCall } from './views/LiveCall';
@@ -7,10 +21,35 @@ import { NewCall } from './views/NewCall';
 
 type Tab = 'new' | 'call' | 'appointments';
 
+function formatElapsed(seconds: number) {
+  const safe = Math.max(0, seconds);
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const secs = safe % 60;
+  const mm = String(minutes).padStart(2, '0');
+  const ss = String(secs).padStart(2, '0');
+  return hours > 0 ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+function useElapsed(startedAt: number | null, endedAt: number | null) {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (startedAt === null || endedAt !== null) return;
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [startedAt, endedAt]);
+
+  if (startedAt === null) return null;
+  return formatElapsed(Math.floor(((endedAt ?? now) - startedAt) / 1000));
+}
+
 export default function App() {
   const [tab, setTab] = useState<Tab>('new');
   const [call, setCall] = useState<CallToken | null>(null);
   const [ended, setEnded] = useState(false);
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [endedAt, setEndedAt] = useState<number | null>(null);
   // Callbacks from an unmounting LiveKitRoom can arrive after a new call has
   // started; compare against the ref so a stale disconnect cannot end it.
   const callRef = useRef<CallToken | null>(null);
@@ -18,17 +57,21 @@ export default function App() {
   // `call` stays set after a call ends so the transcript is still readable.
   // It is only replaced when the operator starts a new call.
   const active = !!call && !ended;
+  const elapsed = useElapsed(startedAt, endedAt);
 
   const startCall = (c: CallToken) => {
     callRef.current = c;
     setCall(c);
     setEnded(false);
+    setStartedAt(Date.now());
+    setEndedAt(null);
     setTab('call');
   };
 
   const callEnded = (callId: string) => {
     if (callRef.current?.call_id !== callId) return;
     setEnded(true);
+    setEndedAt((value) => value ?? Date.now());
     // Stay on the live view: the transcript is the reason the operator is here.
     setTab('call');
   };
@@ -37,57 +80,135 @@ export default function App() {
     callRef.current = call;
   }, [call]);
 
-  return (
-    <div data-lk-theme="default" className="app">
-      <nav className="tabs">
-        <span className="brand">Dragoman</span>
-        <button
-          className={tab === 'new' ? 'active' : ''}
-          onClick={() => setTab('new')}
-          disabled={active}
-        >
-          New call
-        </button>
-        <button
-          className={tab === 'call' ? 'active' : ''}
-          onClick={() => setTab('call')}
-        >
-          Live{ended ? ' (ended)' : ''}
-        </button>
-        <button
-          className={tab === 'appointments' ? 'active' : ''}
-          onClick={() => setTab('appointments')}
-          disabled={active}
-        >
-          Appointments
-        </button>
-      </nav>
+  const tabs = useMemo<TabItem[]>(
+    () => [
+      {
+        value: 'new',
+        label: 'New call',
+        icon: PhoneOutgoing,
+        disabled: active,
+        disabledReason: 'End the current call before starting another.',
+      },
+      {
+        value: 'call',
+        label: 'Live',
+        icon: Radio,
+        badge: call ? (
+          <span className="ml-0.5 inline-flex items-center gap-1">
+            <StatusDot tone={ended ? 'idle' : 'ok'} pulse={active} />
+          </span>
+        ) : undefined,
+      },
+      {
+        value: 'appointments',
+        label: 'Appointments',
+        icon: CalendarDays,
+        disabled: active,
+        disabledReason: 'End the current call before reviewing appointments.',
+      },
+    ],
+    [active, call, ended],
+  );
 
-      <main>
-        {tab === 'new' && <NewCall onStart={startCall} />}
-        {call && (
-          // Kept mounted while another tab is open so the transcript survives
-          // the trip to Appointments and back. A new call gets a new key.
-          <div hidden={tab !== 'call'}>
-            <LiveCall
-              key={call.call_id}
-              call={call}
-              ended={ended}
-              onEnded={() => callEnded(call.call_id)}
-              onNewCall={() => setTab('new')}
-            />
-          </div>
-        )}
-        {tab === 'call' && !call && (
-          <div className="panel">
-            <h2>Live</h2>
-            <p className="muted">
-              No active call. Start one from <strong>New call</strong>.
-            </p>
-          </div>
-        )}
-        {tab === 'appointments' && <Appointments />}
-      </main>
-    </div>
+  return (
+    <TooltipProvider delayDuration={200}>
+      <ToastProvider>
+        <div className="min-h-screen bg-bg">
+          <header className="sticky top-0 z-40 border-b border-border bg-bg/85 backdrop-blur">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <div className="flex h-14 items-center justify-between gap-4">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex size-8 items-center justify-center rounded-[9px] border border-accent/30 bg-accent/10 text-accent">
+                    <Languages className="size-4" aria-hidden />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold leading-tight tracking-[-0.01em]">
+                      Dragoman
+                    </div>
+                    <div className="text-[10px] font-medium uppercase leading-tight tracking-[0.16em] text-faint">
+                      Operator console
+                    </div>
+                  </div>
+                </div>
+
+                {call ? (
+                  <button
+                    type="button"
+                    onClick={() => setTab('call')}
+                    className="group flex items-center gap-2 rounded-full border border-border bg-raised px-3 py-1 text-xs text-muted transition-colors hover:border-border-strong hover:text-text"
+                  >
+                    <StatusDot tone={ended ? 'idle' : 'ok'} pulse={active} />
+                    <span>{ended ? 'Call ended' : 'On call'}</span>
+                    {elapsed && (
+                      <span className="font-mono text-[11px] tabular-nums text-faint group-hover:text-muted">
+                        {elapsed}
+                      </span>
+                    )}
+                  </button>
+                ) : (
+                  <div className="hidden items-center gap-2 text-xs text-faint sm:flex">
+                    <StatusDot tone="idle" />
+                    Ready
+                  </div>
+                )}
+              </div>
+
+              <Tabs
+                items={tabs}
+                value={tab}
+                onChange={(next) => setTab(next as Tab)}
+                ariaLabel="Dragoman sections"
+              />
+            </div>
+          </header>
+
+          <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+            {tab === 'new' && <NewCall onStart={startCall} />}
+
+            {call && (
+              // Kept mounted while another tab is open so the transcript survives
+              // the trip to Appointments and back. A new call gets a new key.
+              <div hidden={tab !== 'call'}>
+                <LiveCall
+                  key={call.call_id}
+                  call={call}
+                  ended={ended}
+                  onEnded={() => callEnded(call.call_id)}
+                  onNewCall={() => setTab('new')}
+                  onViewAppointments={() => setTab('appointments')}
+                />
+              </div>
+            )}
+
+            {tab === 'call' && !call && (
+              <Card>
+                <EmptyState
+                  icon={PhoneIncoming}
+                  title="No active call"
+                  description="Start a call to see the live English transcript and steer the agent while it speaks."
+                  action={
+                    <button
+                      type="button"
+                      onClick={() => setTab('new')}
+                      className="inline-flex h-9 items-center gap-2 rounded-control bg-accent px-3.5 text-sm font-medium text-ink transition-colors hover:bg-accent-strong"
+                    >
+                      <PhoneOutgoing className="size-4" aria-hidden />
+                      Start a call
+                    </button>
+                  }
+                />
+              </Card>
+            )}
+
+            {tab === 'appointments' && <Appointments onStartCall={() => setTab('new')} />}
+
+            <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4 text-[11px] text-faint">
+              <span>AI calls on your behalf · operator dashboard</span>
+              <Badge tone="neutral">Phase 1 · local testing</Badge>
+            </footer>
+          </main>
+        </div>
+      </ToastProvider>
+    </TooltipProvider>
   );
 }
