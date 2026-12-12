@@ -8,7 +8,7 @@ import uuid
 from fastapi import APIRouter, HTTPException
 
 from . import db
-from .config import LIVEKIT_URL
+from .config import LIVEKIT_URL, PROFILE
 from .models import CallCreate, CallTokenOut
 from .tokens import operator_token
 
@@ -17,7 +17,7 @@ router = APIRouter(prefix="/api")
 
 @router.get("/health")
 def health() -> dict:
-    return {"ok": True}
+    return {"ok": True, "profile": PROFILE}
 
 
 @router.post("/calls", response_model=CallTokenOut)

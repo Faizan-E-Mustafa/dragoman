@@ -8,7 +8,8 @@ negotiates in German (or the other way round), and records what gets agreed. You
 watch a live English transcript and can type corrections mid-call.
 
 Status: **Phase 0 + Phase 1 implemented** (console mode and local browser
-dashboard). Telephony is deliberately deferred — no real phone calls yet.
+dashboard), with two routes: LiveKit Cloud + Inference, or self-hosted LiveKit +
+Deepgram/OpenRouter. Telephony is deliberately deferred — no real phone calls yet.
 
 ---
 
@@ -23,18 +24,36 @@ final segments ──► LLM translate ──► operator.transcript.en ──�
 typed instruction ──► operator.control ──► agent speaks it in German
 ```
 
-- **LLM**: OpenRouter — a fast, non-reasoning paid model (`google/gemini-2.5-flash-lite`), routed to the lowest-latency provider, with cheap fallbacks.
-- **STT + TTS**: Deepgram Nova-3 + Aura-2 (one key, one credit).
-- **Transport**: local, self-hosted LiveKit server.
+- **LLM / STT / TTS**: depends on the route you pick (see below).
+- **Transport**: depends on the route you pick (see below).
 - **Booking**: local SQLite calendar, mirrored in the dashboard.
 - No recording, no transcript storage — announcement only.
+
+## Routes
+
+Testers run the whole app on their own device. Pick one route in
+`agent/.env.local` with `BEHALF_PROFILE`:
+
+| Route | Media | Models | You need |
+|---|---|---|---|
+| `cloud` | LiveKit Cloud | LiveKit Inference | 3 LiveKit values |
+| `selfhosted` | Your LiveKit server | Deepgram + OpenRouter | 5 values |
+
+`selfhosted` can use a local LiveKit server (started by `dev.sh`) or a remote one
+(`wss://…`, run by you). It is still your own server either way — not LiveKit
+Cloud.
 
 ## Prerequisites
 
 - Python 3.12 (`uv` will fetch it if missing) and [`uv`](https://docs.astral.sh/uv/)
 - Node 18+ and npm
-- A free [Deepgram](https://console.deepgram.com) key (STT + TTS)
-- An [OpenRouter](https://openrouter.ai/keys) key (LLM)
+
+Then, depending on the route:
+
+- **`cloud`**: a [LiveKit Cloud](https://cloud.livekit.io) project (free tier is fine).
+- **`selfhosted`**: a [Deepgram](https://console.deepgram.com) key (STT + TTS),
+  an [OpenRouter](https://openrouter.ai/keys) key (LLM), and a LiveKit server
+  (local or remote).
 
 ## Setup
 
@@ -45,8 +64,24 @@ typed instruction ──► operator.control ──► agent speaks it in German
    cp agent/.env.example agent/.env.local
    ```
 
+   **Cloud route** — only these:
+
    ```dotenv
    # agent/.env.local
+   BEHALF_PROFILE=cloud
+   LIVEKIT_URL=wss://your-project.livekit.cloud
+   LIVEKIT_API_KEY=...
+   LIVEKIT_API_SECRET=...
+   ```
+
+   **Selfhosted route** — LiveKit, Deepgram, and OpenRouter:
+
+   ```dotenv
+   # agent/.env.local
+   BEHALF_PROFILE=selfhosted
+   LIVEKIT_URL=ws://localhost:7880      # or wss://your-server
+   LIVEKIT_API_KEY=devkey               # your server's key
+   LIVEKIT_API_SECRET=secret
    DEEPGRAM_API_KEY=...
    OPENROUTER_API_KEY=...
    ```
@@ -59,8 +94,8 @@ typed instruction ──► operator.control ──► agent speaks it in German
    (cd frontend && npm install)
    ```
 
-3. **LiveKit server** (once) — the binary is already downloaded to `infra/bin`.
-   If it's missing:
+3. **LiveKit server** — only for `selfhosted` with a local server. The binary is
+   already downloaded to `infra/bin`. If it's missing:
 
    ```bash
    curl -sSL https://get.livekit.io | bash   # installs livekit-server
@@ -68,40 +103,39 @@ typed instruction ──► operator.control ──► agent speaks it in German
 
 ## Run
 
-One command starts all four services (LiveKit server, agent worker, backend,
-dashboard), prefixes their logs, and stops everything on Ctrl-C:
+One command starts the stack, prefixes the logs, and stops everything on Ctrl-C:
 
 ```bash
-./scripts/dev.sh
+./scripts/dev.sh --profile cloud        # LiveKit Cloud + Inference
+./scripts/dev.sh --profile selfhosted   # own LiveKit + Deepgram + OpenRouter
 ```
 
-Then open <http://localhost:5173>. Ctrl-C tears all four down together.
+`--profile` overrides `BEHALF_PROFILE`. In `cloud` mode the script does not start
+a local LiveKit server. In `selfhosted` mode it starts the bundled server only
+when `LIVEKIT_URL` is local; a remote `wss://` URL is left alone.
 
-The script fails fast with an actionable message if keys or dependencies are
-missing.
+Then open <http://localhost:5173>. The script fails fast with an actionable
+message if keys, dependencies, or the route are wrong.
 
 ### Or run the services yourself
 
-Each in its own terminal (useful if you only want some of them — e.g. skip the
-dashboard and just run console mode):
+Each in its own terminal. Set `BEHALF_PROFILE` and the matching keys first.
 
 ```bash
-# 1. LiveKit server (localhost:7880)
+# selfhosted, local LiveKit
 ./infra/bin/livekit-server --dev --bind 127.0.0.1
 
-# 2. Agent worker
 cd agent
+BEHALF_PROFILE=selfhosted \
 LIVEKIT_URL=ws://localhost:7880 LIVEKIT_API_KEY=devkey LIVEKIT_API_SECRET=secret \
   uv run python -m behalf_agent.agent dev
 
-# 3. Backend API (localhost:8000)
 cd backend && uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
-
-# 4. Operator dashboard (localhost:5173)
 cd frontend && npm run dev
 ```
 
-Open <http://localhost:5173>.
+For the cloud route, skip the LiveKit server and use the same `LIVEKIT_*` values
+from your `.env.local` with `BEHALF_PROFILE=cloud` for both the agent and backend.
 
 > `dev` prints a deprecation notice pointing at `lk agent dev` (the LiveKit CLI).
 > It still works and the CLI isn't installed here. `console` has no such notice.
@@ -141,7 +175,9 @@ uv run python -m behalf_agent.agent console
 ```
 
 It uses a built-in demo brief (see `brief.py:default_call_config`). Speak as the
-receptionist and it will book into SQLite.
+receptionist and it will book into SQLite. It uses whichever route
+`BEHALF_PROFILE` selects; `selfhosted` needs Deepgram + OpenRouter keys, `cloud`
+needs LiveKit Cloud keys.
 
 ## Repository layout
 
@@ -153,8 +189,9 @@ agent/        LiveKit Agents worker (the voice agent)
     tools.py        booking function tools
     calendar.py     SQLite calendar (system of record)
     control.py      operator.control + operator.transcript.en topics
+    providers.py    model wiring per route (Inference vs Deepgram/OpenRouter)
     translation.py  target language -> English for the operator
-    config.py       env + language/voice mapping
+    config.py       route, env, validation + language/voice mapping
 backend/      FastAPI: call records, calendar API, LiveKit tokens
 frontend/     React + Vite operator dashboard
 infra/        livekit.yaml + the local livekit-server binary

@@ -25,7 +25,7 @@ from livekit.agents import (
     llm,
 )
 from livekit.agents.beta import EndCallTool
-from livekit.plugins import deepgram, openai, silero
+from livekit.plugins import silero
 
 from . import config
 from .brief import (
@@ -36,8 +36,9 @@ from .brief import (
 )
 from .calendar import init_db
 from .control import ControlChannel
+from .providers import build_models
 from .tools import AgentData, BookingTools
-from .translation import Translator
+from .translation import build_translator
 
 logger = logging.getLogger("behalf")
 
@@ -63,7 +64,9 @@ class BehalfAgent(BookingTools, Agent):
 
 @server.rtc_session(agent_name=config.AGENT_NAME)
 async def behalf_agent(ctx: JobContext) -> None:
-    ctx.log_context_fields = {"room": ctx.room.name}
+    ctx.log_context_fields = {"room": ctx.room.name, "route": config.PROFILE}
+    config.validate()
+
     cfg = CallConfig.from_job_metadata(ctx.job.metadata) or default_call_config()
 
     # Register the operator channel before anything slow happens. Building the
@@ -85,22 +88,18 @@ async def behalf_agent(ctx: JobContext) -> None:
     )
 
     target = cfg.target
+    models = build_models(target)
     session: AgentSession[AgentData] = AgentSession(
         userdata=data,
-        stt=deepgram.STT(model="nova-3", language=target.stt_language),
-        llm=openai.LLM.with_openrouter(
-            model=config.OPENROUTER_MODEL,
-            fallback_models=config.OPENROUTER_FALLBACK_MODELS,
-            provider=config.OPENROUTER_PROVIDER,
-            api_key=config.OPENROUTER_API_KEY,
-        ),
-        tts=deepgram.TTS(model=target.tts_voice),
+        stt=models.stt,
+        llm=models.llm,
+        tts=models.tts,
         vad=silero.VAD.load(),
     )
 
     control.attach(session)
 
-    translator = Translator(config.OPENROUTER_API_KEY, config.TRANSLATION_MODEL)
+    translator = build_translator()
 
     background: set[asyncio.Task] = set()
 

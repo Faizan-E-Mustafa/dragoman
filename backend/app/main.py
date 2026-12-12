@@ -9,11 +9,12 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import db
 from .calls import router
-from .config import CORS_ORIGINS
+from .config import CORS_ORIGINS, validate
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    validate()
     db.init_db()
     yield
 

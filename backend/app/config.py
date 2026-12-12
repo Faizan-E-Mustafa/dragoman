@@ -1,6 +1,8 @@
 """Backend configuration.
 
-Shares the LiveKit credentials and SQLite file with the agent.
+Shares the LiveKit route + credentials and SQLite file with the agent.
+The backend itself does not use model credentials, so it only validates the
+LiveKit side; the agent validates the full route.
 """
 
 from __future__ import annotations
@@ -18,9 +20,13 @@ load_dotenv(ROOT / "agent" / ".env.local")
 load_dotenv(BACKEND_DIR / ".env.local")
 load_dotenv(BACKEND_DIR / ".env")
 
-LIVEKIT_URL = os.getenv("LIVEKIT_URL", "ws://localhost:7880")
-LIVEKIT_API_KEY = os.getenv("LIVEKIT_API_KEY", "devkey")
-LIVEKIT_API_SECRET = os.getenv("LIVEKIT_API_SECRET", "secret")
+PROFILES = ("cloud", "selfhosted")
+PROFILE = (os.getenv("BEHALF_PROFILE") or "selfhosted").strip().lower()
+
+LIVEKIT_URL = os.getenv("LIVEKIT_URL", "").strip()
+LIVEKIT_API_KEY = os.getenv("LIVEKIT_API_KEY", "").strip()
+LIVEKIT_API_SECRET = os.getenv("LIVEKIT_API_SECRET", "").strip()
+
 AGENT_NAME = os.getenv("BEHALF_AGENT_NAME", "behalf")
 
 _db = os.getenv("BEHALF_DB", "")
@@ -32,3 +38,36 @@ if not DB_PATH.is_absolute():
 CORS_ORIGINS = os.getenv(
     "BEHALF_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
 ).split(",")
+
+
+def validation_errors() -> list[str]:
+    errors: list[str] = []
+
+    if PROFILE not in PROFILES:
+        errors.append(
+            f"BEHALF_PROFILE must be one of {', '.join(PROFILES)} (got {PROFILE!r})"
+        )
+        return errors
+
+    if not LIVEKIT_URL:
+        errors.append("LIVEKIT_URL is required")
+    elif PROFILE == "cloud" and not LIVEKIT_URL.startswith("wss://"):
+        errors.append(
+            "LIVEKIT_URL must start with wss:// for the cloud route "
+            f"(got {LIVEKIT_URL!r})"
+        )
+    if not LIVEKIT_API_KEY:
+        errors.append("LIVEKIT_API_KEY is required")
+    if not LIVEKIT_API_SECRET:
+        errors.append("LIVEKIT_API_SECRET is required")
+
+    return errors
+
+
+def validate() -> None:
+    errors = validation_errors()
+    if errors:
+        detail = "\n".join(f"  - {error}" for error in errors)
+        raise RuntimeError(
+            f"Invalid Behalf configuration for session route {PROFILE!r}:\n{detail}"
+        )

@@ -2,6 +2,14 @@
 
 Kept deliberately small: everything here is either an API key, a model slug,
 or a per-language mapping for STT/TTS.
+
+Two routes share this file:
+
+  cloud       LiveKit Cloud for media + LiveKit Inference for models.
+              Requires only LIVEKIT_URL / LIVEKIT_API_KEY / LIVEKIT_API_SECRET.
+  selfhosted  Your own LiveKit server for media + Deepgram & OpenRouter for
+              models. Requires LIVEKIT_* plus DEEPGRAM_API_KEY and
+              OPENROUTER_API_KEY.
 """
 
 from __future__ import annotations
@@ -26,6 +34,13 @@ def _split(value: str) -> list[str]:
     return [part.strip() for part in value.split(",") if part.strip()]
 
 
+PROFILES = ("cloud", "selfhosted")
+PROFILE = (os.getenv("BEHALF_PROFILE") or "selfhosted").strip().lower()
+
+LIVEKIT_URL = os.getenv("LIVEKIT_URL", "").strip()
+LIVEKIT_API_KEY = os.getenv("LIVEKIT_API_KEY", "").strip()
+LIVEKIT_API_SECRET = os.getenv("LIVEKIT_API_SECRET", "").strip()
+
 DEEPGRAM_API_KEY = os.getenv("DEEPGRAM_API_KEY", "")
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
 
@@ -47,6 +62,17 @@ OPENROUTER_PROVIDER = {"sort": "latency", "require_parameters": True}
 # be exhausted quickly.
 TRANSLATION_MODEL = os.getenv("BEHALF_TRANSLATION_MODEL", "openai/gpt-oss-20b")
 
+# LiveKit Inference models used by the `cloud` route. Gemini 2.5 Flash-Lite is
+# retired in Inference, so the default is the current cheap non-reasoning model.
+INFERENCE_STT_MODEL = os.getenv("BEHALF_INFERENCE_STT_MODEL", "deepgram/nova-3")
+INFERENCE_LLM_MODEL = os.getenv(
+    "BEHALF_INFERENCE_LLM_MODEL", "google/gemini-3.1-flash-lite"
+)
+INFERENCE_TTS_MODEL = os.getenv("BEHALF_INFERENCE_TTS_MODEL", "deepgram/aura-2")
+INFERENCE_TRANSLATION_MODEL = os.getenv(
+    "BEHALF_INFERENCE_TRANSLATION_MODEL", "google/gemini-3.1-flash-lite"
+)
+
 # The backend dispatches the agent under this name (explicit dispatch).
 AGENT_NAME = os.getenv("BEHALF_AGENT_NAME", "behalf")
 
@@ -55,6 +81,67 @@ _db = os.getenv("BEHALF_DB", "")
 DB_PATH = Path(_db) if _db else ROOT / "behalf.db"
 if not DB_PATH.is_absolute():
     DB_PATH = (ROOT / DB_PATH).resolve()
+
+
+def is_local_livekit(url: str | None = None) -> bool:
+    """True for a LiveKit server on this machine (or no URL at all)."""
+    value = (url if url is not None else LIVEKIT_URL).strip().lower()
+    return value == "" or value.startswith(
+        ("ws://localhost", "ws://127.0.0.1", "ws://0.0.0.0", "ws://[::1]")
+    )
+
+
+def validation_errors() -> list[str]:
+    """Return every missing/invalid setting for the selected route."""
+    errors: list[str] = []
+
+    if PROFILE not in PROFILES:
+        errors.append(
+            f"BEHALF_PROFILE must be one of {', '.join(PROFILES)} (got {PROFILE!r})"
+        )
+        return errors
+
+    if PROFILE == "cloud":
+        if not LIVEKIT_URL:
+            errors.append("LIVEKIT_URL is required for the cloud route")
+        elif not LIVEKIT_URL.startswith("wss://"):
+            errors.append(
+                "LIVEKIT_URL must start with wss:// for the cloud route "
+                f"(got {LIVEKIT_URL!r})"
+            )
+        if not LIVEKIT_API_KEY:
+            errors.append("LIVEKIT_API_KEY is required for the cloud route")
+        if not LIVEKIT_API_SECRET:
+            errors.append("LIVEKIT_API_SECRET is required for the cloud route")
+        return errors
+
+    # selfhosted: models are always Deepgram + OpenRouter.
+    if not DEEPGRAM_API_KEY:
+        errors.append(
+            "DEEPGRAM_API_KEY is required for the selfhosted route "
+            "(STT + TTS)"
+        )
+    if not OPENROUTER_API_KEY:
+        errors.append("OPENROUTER_API_KEY is required for the selfhosted route (LLM)")
+
+    # LiveKit is only optional for console mode (no server, no browser).
+    if LIVEKIT_URL and not is_local_livekit():
+        if not LIVEKIT_API_KEY:
+            errors.append("LIVEKIT_API_KEY is required for a remote selfhosted server")
+        if not LIVEKIT_API_SECRET:
+            errors.append("LIVEKIT_API_SECRET is required for a remote selfhosted server")
+
+    return errors
+
+
+def validate() -> None:
+    """Fail fast with one actionable message instead of a broken first call."""
+    errors = validation_errors()
+    if errors:
+        detail = "\n".join(f"  - {error}" for error in errors)
+        raise RuntimeError(
+            f"Invalid Behalf configuration for session route {PROFILE!r}:\n{detail}"
+        )
 
 
 @dataclass(frozen=True)
