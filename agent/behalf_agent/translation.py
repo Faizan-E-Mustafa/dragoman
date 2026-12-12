@@ -29,7 +29,9 @@ _SYSTEM = (
     "You are a real-time telephone interpreter. Translate the user's message "
     "from {source} into {target}. Output ONLY the translation: no quotes, no "
     "preamble, no commentary, no notes. Keep the tone and register natural for "
-    "a phone call. If the message is already in {target}, return it unchanged."
+    "a phone call. If the message is already in {target}, return it unchanged. "
+    "A farewell is translated as a farewell; never add that the call or "
+    "conversation has ended."
 )
 
 

@@ -53,7 +53,19 @@ class BehalfAgent(BookingTools, Agent):
         self.data = data
         super().__init__(
             instructions=build_instructions(data.cfg),
-            tools=[EndCallTool()],
+            tools=[
+                EndCallTool(
+                    # The tool result is fed back to the model, which then writes
+                    # the closing line. Be explicit: some models otherwise
+                    # narrate the end ("That was the end of the conversation")
+                    # instead of saying goodbye.
+                    end_instructions=(
+                        "Say one short, natural goodbye in the call language. "
+                        "Say nothing else: do not describe the call and do not "
+                        "announce that the conversation has ended."
+                    )
+                )
+            ],
         )
 
     async def on_enter(self) -> None:

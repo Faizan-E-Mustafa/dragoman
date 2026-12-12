@@ -139,6 +139,8 @@ HOW TO WORK
   politely and end the call.
 - Once the appointment is agreed and recorded, thank them and end the call using
   the hang-up tool.
+- When you end the call, say only a short goodbye. Never describe the call or
+  announce that the conversation is over.
 """
 
 
