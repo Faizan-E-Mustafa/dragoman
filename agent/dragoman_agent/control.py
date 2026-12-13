@@ -365,10 +365,12 @@ class ControlChannel:
                 f"An internal operator (never mention them) is directing you right "
                 f"now and you must act on it immediately. Carry out what they ask by "
                 f"speaking to the person on the call in {self._cfg.target.name}, as one "
-                f"or two short natural sentences. Do not read the operator's wording "
-                f"back verbatim, do not repeat your previous sentences or the reason "
-                f"for the call, and do not restate this instruction. What the operator "
-                f"says: {text}"
+                f"or two short natural sentences. Your first words must be the new "
+                f"question or request itself: do not open with an acknowledgement, "
+                f"thanks, or a comment on the other person's last turn. Do not read "
+                f"the operator's wording back verbatim, do not repeat your previous "
+                f"sentences or the reason for the call, and do not restate this "
+                f"instruction. What the operator says: {text}"
             ),
             allow_interruptions=False,
         )

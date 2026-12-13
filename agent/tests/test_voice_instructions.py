@@ -125,6 +125,7 @@ def test_instruction_is_transcribed_and_spoken():
     assert channel._session.replies
     instructions, interruptible = channel._session.replies[0]
     assert "ask if Tuesday works" in instructions
+    assert "Your first words must be the new question or request itself" in instructions
     assert interruptible is False
 
 
