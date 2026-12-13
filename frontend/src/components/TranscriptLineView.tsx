@@ -15,7 +15,7 @@ const ROLE: Record<
     bg: 'bg-accent/[0.045]',
   },
   callee: {
-    label: 'Callee',
+    label: 'Receptionist',
     icon: Hand,
     color: 'text-muted',
     border: 'border-border-strong',

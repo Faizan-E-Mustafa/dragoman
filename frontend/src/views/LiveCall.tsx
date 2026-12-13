@@ -720,14 +720,14 @@ function CallPanel({
           <Info className="mt-0.5 size-3.5 shrink-0 text-faint" aria-hidden />
           {calleeMode === 'telephony' ? (
             <p>
-              <strong className="font-medium text-text">Telephony.</strong> The callee is
+              <strong className="font-medium text-text">Telephony.</strong> The receptionist is
               a real phone participant and hears only the agent. Hold{' '}
-              <em>Talk</em> to steer it; your voice never reaches the callee.
+              <em>Talk</em> to steer it; your voice never reaches the receptionist.
             </p>
           ) : (
             <p>
               <strong className="font-medium text-text">Local test.</strong> Telephony
-              isn't connected yet, so you play the callee: answer out loud, or hold{' '}
+              isn't connected yet, so you play the receptionist: answer out loud, or hold{' '}
               <em>Talk</em> to direct the agent. While you hold, the agent cannot hear
               you.
             </p>
@@ -763,7 +763,7 @@ function CallPanel({
                 ended
                   ? 'This call ended before any translated lines arrived.'
                   : calleeMode === 'telephony'
-                    ? 'The callee joins from the phone. The transcript appears as they speak.'
+                    ? 'The receptionist joins from the phone. The transcript appears as they speak.'
                     : 'Answer out loud as if you were the receptionist. The transcript appears as you speak.'
               }
             />

@@ -281,7 +281,7 @@ export function NewCall({
             <p className="mt-0.5 text-xs text-faint">
               {telephony
                 ? `You will read the transcript in ${operatorLabel}. You can steer the agent once it is live.`
-                : 'Local test: your mic plays the callee. You can steer the agent once it is live.'}
+                : 'Local test: your mic plays the receptionist. You can steer the agent once it is live.'}
             </p>
           </div>
           <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:w-auto sm:flex-nowrap sm:justify-end">
