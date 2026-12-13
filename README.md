@@ -8,9 +8,9 @@ availability, negotiates in German (or the other way round), and records what
 gets agreed. You watch a live English transcript and can type or speak
 corrections mid-call.
 
-[![Watch the recorded Dragoman call](video/dragoman-thumbnail.png)](https://faizan-e-mustafa.github.io/dragoman/)
+[![Watch the recorded Dragoman call](video/dragoman-thumbnail.png)](https://github.com/Faizan-E-Mustafa/dragoman/raw/main/video/dragoman-linkedin-v2.mp4)
 
-**▶ Watch the recorded call:** [interactive player](https://faizan-e-mustafa.github.io/dragoman/) · [16:9 video](https://github.com/Faizan-E-Mustafa/dragoman/raw/main/video/dragoman-linkedin-v2.mp4) · [9:16 video](https://github.com/Faizan-E-Mustafa/dragoman/raw/main/video/dragoman-telephony-9x16.mp4)
+**▶ Watch the recorded call:** [16:9 video](https://github.com/Faizan-E-Mustafa/dragoman/raw/main/video/dragoman-linkedin-v2.mp4) · [9:16 video](https://github.com/Faizan-E-Mustafa/dragoman/raw/main/video/dragoman-telephony-9x16.mp4) · [interactive player](https://faizan-e-mustafa.github.io/dragoman/)
 
 ## Status
 
