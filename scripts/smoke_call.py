@@ -28,8 +28,24 @@ INJECT_WAIT_S = 18
 
 BRIEF = (
     "Call a dental practice and book a teeth-cleaning appointment for next week, "
-    "preferably in the morning. My name is Mustafa."
+    "preferably in the morning."
 )
+
+SETTINGS = {
+    "caller_name": "Mustafa",
+    "timezone": "Europe/Berlin",
+    "target_language": "de",
+    "operator_language": "en",
+}
+
+
+async def save_settings() -> None:
+    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=20)) as client:
+        async with client.put(f"{API}/api/settings", json=SETTINGS) as resp:
+            if resp.status != 200:
+                raise SystemExit(
+                    f"save settings failed: {resp.status} {await resp.text()}"
+                )
 
 
 async def create_call() -> dict:
@@ -38,10 +54,8 @@ async def create_call() -> dict:
             f"{API}/api/calls",
             json={
                 "brief": BRIEF,
-                "caller_name": "Mustafa",
                 "company": "Zahnarztpraxis",
-                "target_language": "de",
-                "operator_language": "en",
+                "to_number": "",
             },
         ) as resp:
             if resp.status != 200:
@@ -50,6 +64,7 @@ async def create_call() -> dict:
 
 
 async def main() -> None:
+    await save_settings()
     call = await create_call()
     print(f"call_id={call['call_id']} room={call['room']}\n" + "-" * 60)
 

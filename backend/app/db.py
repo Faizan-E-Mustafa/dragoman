@@ -53,6 +53,18 @@ def init_db() -> None:
                 ended_at      TEXT
             );
 
+            -- Facts that stay fixed for a user. Single row: this app has no
+            -- accounts. Phone numbers are not stored here; the outbound caller
+            -- ID belongs to the telephony trunk.
+            CREATE TABLE IF NOT EXISTS operator_settings (
+                id                INTEGER PRIMARY KEY CHECK (id = 1),
+                caller_name       TEXT NOT NULL DEFAULT '',
+                timezone          TEXT NOT NULL DEFAULT 'Europe/Berlin',
+                operator_language TEXT NOT NULL DEFAULT 'en',
+                target_language   TEXT NOT NULL DEFAULT 'de',
+                updated_at        TEXT NOT NULL
+            );
+
             CREATE TABLE IF NOT EXISTS transcript_lines (
                 id            TEXT PRIMARY KEY,
                 call_id       TEXT NOT NULL,
@@ -92,14 +104,55 @@ def init_db() -> None:
         )
 
 
+DEFAULT_SETTINGS: dict = {
+    "caller_name": "",
+    "timezone": "Europe/Berlin",
+    "operator_language": "en",
+    "target_language": "de",
+}
+
+
+def get_settings() -> dict:
+    """Return the saved profile, or the defaults before the first save."""
+    with _connect() as conn:
+        row = conn.execute(
+            "SELECT * FROM operator_settings WHERE id = 1"
+        ).fetchone()
+    if row is None:
+        return {**DEFAULT_SETTINGS, "updated_at": None}
+    data = dict(row)
+    data.pop("id", None)
+    return data
+
+
+def save_settings(record: dict) -> dict:
+    """Upsert the single profile row and return what was stored."""
+    updated_at = dt.datetime.now(dt.timezone.utc).isoformat()
+    with _connect() as conn:
+        conn.execute(
+            "INSERT INTO operator_settings "
+            "(id, caller_name, timezone, operator_language, target_language, updated_at) "
+            "VALUES (1, :caller_name, :timezone, :operator_language, "
+            " :target_language, :updated_at) "
+            "ON CONFLICT(id) DO UPDATE SET "
+            " caller_name = excluded.caller_name,"
+            " timezone = excluded.timezone,"
+            " operator_language = excluded.operator_language,"
+            " target_language = excluded.target_language,"
+            " updated_at = excluded.updated_at",
+            {**record, "updated_at": updated_at},
+        )
+    return get_settings()
+
+
 def create_call(record: dict) -> dict:
     with _connect() as conn:
         conn.execute(
             "INSERT INTO calls (id, created_at, direction, to_number, company, "
-            " target_language, operator_language, brief, caller_name, caller_phone, "
+            " target_language, operator_language, brief, caller_name, "
             " timezone, room_name, status) "
             "VALUES (:id, :created_at, :direction, :to_number, :company, "
-            " :target_language, :operator_language, :brief, :caller_name, :caller_phone, "
+            " :target_language, :operator_language, :brief, :caller_name, "
             " :timezone, :room_name, :status)",
             record,
         )
@@ -187,7 +240,10 @@ def list_appointments_for_call(call_id: str) -> list[dict]:
 
 __all__ = [
     "DB_PATH",
+    "DEFAULT_SETTINGS",
     "init_db",
+    "get_settings",
+    "save_settings",
     "create_call",
     "get_call",
     "list_calls",

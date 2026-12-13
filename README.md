@@ -9,7 +9,8 @@ watch a live English transcript and can type or speak corrections mid-call.
 
 Status: **Phase 0 + Phase 1 implemented** (console mode and local browser
 dashboard), with two routes: LiveKit Cloud + Inference, or self-hosted LiveKit +
-Deepgram/OpenRouter. Telephony is deliberately deferred — no real phone calls yet.
+Deepgram/OpenRouter. The dashboard is already shaped for telephony, but the trunk
+is deliberately deferred — no real phone calls yet.
 
 ---
 
@@ -163,22 +164,25 @@ The live panel shows a **Local test** or **Telephony** badge and a one-line
 explanation of who the callee is:
 
 - **Local test** (default) — you are the callee. Answer out loud as the
-  receptionist, then hold *Speak* when you want to direct the agent.
-- **Telephony** (Phase 2, `DRAGOMAN_CALLEE_MODE=telephony`) — a real person answers
-  on the phone. You observe and direct; the callee hears only the agent. The
-  switch is wired now, but the SIP trunk itself is not built yet.
+  receptionist, then hold *Hold to speak* when you want to direct the agent.
+- **Telephony** (Phase 2) — a real person answers on the phone. You observe and
+  direct; the callee hears only the agent. The switch is wired now
+  (`DRAGOMAN_CALLEE_MODE=telephony`), but the SIP trunk is not built, so the
+  backend forces local mode until it is.
 
 Microphone capture needs a secure context: `localhost` (as served by Vite) or
 HTTPS. Opening the dashboard over plain HTTP from another machine will block both
-your call mic and *Speak*.
+your call mic and *Hold to speak*.
 
-1. **New call** — write the brief, set who's being called, pick the call language
-   (German) and your language (English). *Start call*.
-2. You join the room as the **callee** (local test): answer out loud as if you
+1. **Settings** — save your name, timezone and the two languages once. They are
+   reused for every call; the New call form never asks for them again.
+2. **New call** — write the brief (the task only), set who's being called, and
+   enter the practice number. *Start call*.
+3. You join the room as the **callee** (local test): answer out loud as if you
    were the receptionist. The agent is the *caller* — it discloses it's an AI on
    your behalf, says why it's calling, and asks when you have availability.
    Propose a time; it will confirm it back and then record it.
-3. **Live** shows an English transcript (German original underneath). Direct the
+4. **Live** shows an English transcript (German original underneath). Direct the
    agent by voice or text:
    - **Hold to speak** — hold the button, say it in *your* language, release. The
      agent says it in the call language. Your mic is muted while you hold, and
@@ -190,14 +194,19 @@ your call mic and *Speak*.
      equivalent of Note; `/end` hangs up.
    - Spoken instructions can never trigger `/end`: only typed text is parsed as
      a command.
-4. **History** lists saved calls and their transcripts — agent, callee and your
+5. **History** lists saved calls and their transcripts — agent, callee and your
    own typed/spoken lines. Open a call to read it and to see any appointment that
    was booked during it. Calls are written to the local SQLite file and deleted
    after `DRAGOMAN_CALL_RETENTION_DAYS` (default 7; set `0` to keep them).
-5. **Appointments** lists what got booked. Each call ID links back to its saved
+6. **Appointments** lists what got booked. Each call ID links back to its saved
    transcript. After a call ends, the **Live** tab stays available and keeps the
    transcript on screen until you start another call or reload; the same call is
    in **History**.
+
+The New call screen is already shaped for real calls: the practice number is a
+normal field and the panel shows the calling line. **Telephony itself is not
+connected yet** — the trunk arrives in Phase 2. Until then every call runs in
+local test mode, where your mic plays the receptionist.
 
 ## Console mode (no server, no browser, no phone)
 

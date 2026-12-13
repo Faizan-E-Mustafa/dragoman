@@ -32,7 +32,6 @@ def _create(store, call_id: str, created_at: str, status: str = "ended") -> None
             "operator_language": "en",
             "brief": "Book a cleaning.",
             "caller_name": "Mustafa",
-            "caller_phone": "",
             "timezone": "Europe/Berlin",
             "room_name": f"dragoman-{call_id}",
             "status": status,

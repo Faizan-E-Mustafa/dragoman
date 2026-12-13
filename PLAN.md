@@ -170,7 +170,9 @@ dragoman/
 │  └─ src/
 │     ├─ NewCall.tsx
 │     ├─ LiveCall.tsx
+│     ├─ History.tsx
 │     ├─ Appointments.tsx
+│     ├─ Settings.tsx
 │     └─ lib/livekit.ts
 └─ infra/
    └─ livekit.yaml
@@ -223,7 +225,22 @@ Build:
 
 ## 10. Phase 2 — telephony (deferred)
 
-Bolt-on only; nothing above changes.
+Bolt-on only; the call flow and data model above do not change.
+
+The dashboard is **already shaped for telephony**: New call asks for the practice
+number and shows the calling line, and the Live view labels every call as
+*Local test* or *Telephony*. Only the trunk is missing. A single backend flag
+(`TELEPHONY_IMPLEMENTED`, currently `False`) drives the "not connected" notices
+and makes the practice number required once it is `True`. The same flag forces
+`callee_mode="local"` even if `DRAGOMAN_CALLEE_MODE=telephony` is set, so the
+switch cannot put the agent on a call with no callee.
+
+Two numbers are deliberately kept out of the saved profile:
+
+- **Outbound caller ID** — the number the business sees. It belongs to the
+  telephony trunk, not the operator.
+- **Personal callback number** — not collected at all. The booking record leaves
+  `attendee_phone` empty until the trunk can supply the caller ID.
 
 - Telnyx account → outbound SIP trunk + German (+49) number.
 - German number requires **identity/address verification (KYC)** — allow a few days.
@@ -234,15 +251,30 @@ Bolt-on only; nothing above changes.
 ## 11. Data model
 
 ```
-calls
+operator_settings                     # fixed per user, saved once
+  id (=1), caller_name, timezone, operator_language, target_language, updated_at
+
+calls                                 # one row per call (snapshot)
   id, created_at, direction, to_number,
   target_language, operator_language,
-  brief, status, outcome, duration_s, room_name, sip_call_id
+  brief, caller_name, timezone,
+  status, outcome, duration_s, room_name, sip_call_id
 
 appointments
   id, call_id, title, start_time, duration_min, timezone,
   attendee_name, attendee_phone, notes, status
 ```
+
+`operator_settings` holds only what does not change per call: the operator's
+name, timezone, and the language pair. Phone numbers are not stored there — the
+practice number is per call, and the outbound caller ID belongs to the telephony
+trunk. The New call form asks only for the brief, who is called, and the practice
+number.
+
+Each `calls` row **snapshots** the profile values used at call time, so History
+keeps showing the right name/timezone after the profile is edited. The legacy
+`calls.caller_phone` column is left in place for old rows but is no longer
+written.
 
 `appointments` is the **caller's** record of what was agreed on the call — not the
 business's availability. There is no `availability_slots` table: Dragoman never
@@ -351,6 +383,16 @@ Built and verified against the real APIs (versions in use: `livekit-agents 1.8.9
   scheduled with `allow_interruptions=False`, which skips that wait. Case (c) is
   the one that reproduced as "the agent was idle and simply didn't say it": no
   error, no turn, nothing.
+- **Fixed profile vs per-call input.** Name, timezone and both languages are
+  saved once in `operator_settings`; the brief is task-only. `create_call`
+  snapshots the profile into the call row. The personal phone number was dropped
+  entirely: the outbound caller ID belongs to the telephony trunk, and the
+  practice number is per call.
+- **Telephony-shaped UI, honest notices.** New call asks for the practice number
+  and shows the calling line, as the finished product will. The single backend
+  flag `TELEPHONY_IMPLEMENTED` (currently `False`) drives the "not connected"
+  notice, the Settings telephony card, and when the practice number becomes
+  required — so the UI cannot claim the trunk exists before it does.
 
 Verified: worker registers as `agent_name="dragoman"`; the minted operator token
 carries the brief in `room_config.agents`; the agent's only tools are

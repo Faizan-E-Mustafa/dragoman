@@ -5,6 +5,7 @@ import {
   PhoneIncoming,
   PhoneOutgoing,
   Radio,
+  Settings2,
 } from 'lucide-react';
 
 import { BrandMark } from './components/BrandMark';
@@ -21,8 +22,9 @@ import { Appointments } from './views/Appointments';
 import { History } from './views/History';
 import { LiveCall } from './views/LiveCall';
 import { NewCall } from './views/NewCall';
+import { Settings } from './views/Settings';
 
-type Tab = 'new' | 'call' | 'history' | 'appointments';
+type Tab = 'new' | 'call' | 'history' | 'appointments' | 'settings';
 
 function formatElapsed(seconds: number) {
   const safe = Math.max(0, seconds);
@@ -120,6 +122,11 @@ export default function App() {
         disabled: active,
         disabledReason: 'End the current call before reviewing appointments.',
       },
+      {
+        value: 'settings',
+        label: 'Settings',
+        icon: Settings2,
+      },
     ],
     [active, call, ended],
   );
@@ -178,7 +185,12 @@ export default function App() {
           </header>
 
           <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-            {tab === 'new' && <NewCall onStart={startCall} />}
+            {tab === 'new' && (
+              <NewCall
+                onStart={startCall}
+                onOpenSettings={() => setTab('settings')}
+              />
+            )}
 
             {call && (
               // Kept mounted while another tab is open so the transcript survives
@@ -229,6 +241,8 @@ export default function App() {
                 onOpenCall={openInHistory}
               />
             )}
+
+            {tab === 'settings' && <Settings />}
 
             <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4 text-[11px] text-faint">
               <span>AI calls on your behalf · operator dashboard</span>

@@ -83,7 +83,6 @@ class BookingTools:
             parsed,
             title=data.cfg.brief.strip()[:120] or "Appointment",
             attendee_name=data.cfg.caller_name,
-            attendee_phone=data.cfg.caller_phone,
             call_id=data.call_id,
             duration_min=duration_min,
             timezone=str(data.tz),

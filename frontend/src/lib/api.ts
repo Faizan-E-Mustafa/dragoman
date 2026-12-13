@@ -3,6 +3,7 @@ import type {
   CallCreate,
   CallToken,
   HealthInfo,
+  OperatorSettings,
   SavedCall,
   SavedCallDetail,
 } from './types';
@@ -16,6 +17,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new Error(`${res.status} ${await res.text()}`);
   }
   return (await res.json()) as T;
+}
+
+export function getSettings(): Promise<OperatorSettings> {
+  return request<OperatorSettings>('/api/settings');
+}
+
+export function saveSettings(body: OperatorSettings): Promise<OperatorSettings> {
+  return request<OperatorSettings>('/api/settings', {
+    method: 'PUT',
+    body: JSON.stringify(body),
+  });
 }
 
 export function createCall(body: CallCreate): Promise<CallToken> {

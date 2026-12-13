@@ -20,6 +20,7 @@ import {
   Mic,
   MicOff,
   PhoneOff,
+  PhoneOutgoing,
   Plus,
   Send,
   StickyNote,
@@ -651,6 +652,22 @@ function CallPanel({
             </span>
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted">
+            {(call.company || call.to_number) && (
+              <>
+                <span className="inline-flex items-center gap-1.5">
+                  <PhoneOutgoing className="size-3.5 text-faint" aria-hidden />
+                  <span className="max-w-52 truncate text-text">
+                    {call.company || 'the business'}
+                  </span>
+                  {call.to_number && (
+                    <span className="font-mono text-[11px] text-faint">
+                      {call.to_number}
+                    </span>
+                  )}
+                </span>
+                <span className="text-faint">·</span>
+              </>
+            )}
             <span className="inline-flex items-center gap-1.5">
               <StatusDot tone={statusTone} pulse={!ended && agentSpeaking} />
               <span className={!ended ? 'capitalize' : undefined}>
@@ -709,9 +726,10 @@ function CallPanel({
             </p>
           ) : (
             <p>
-              <strong className="font-medium text-text">Local test.</strong> You play the
-              callee: answer out loud, or hold <em>Talk</em> to direct the agent. While
-              you hold, the agent cannot hear you.
+              <strong className="font-medium text-text">Local test.</strong> Telephony
+              isn't connected yet, so you play the callee: answer out loud, or hold{' '}
+              <em>Talk</em> to direct the agent. While you hold, the agent cannot hear
+              you.
             </p>
           )}
         </div>

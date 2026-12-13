@@ -26,7 +26,6 @@ class CallConfig:
 
     brief: str
     caller_name: str = "the caller"
-    caller_phone: str = ""
     # The language spoken on the call.
     target_language: str = "de"
     # The language the operator writes in.
@@ -75,7 +74,7 @@ def default_call_config() -> CallConfig:
     return CallConfig(
         brief=(
             "Call a dental practice and book a teeth-cleaning appointment for "
-            "next week, preferably in the morning. My name is Mustafa."
+            "next week, preferably in the morning."
         ),
         caller_name="Mustafa",
         target_language="de",
@@ -117,8 +116,13 @@ DISCLOSURE (mandatory)
   name a company.
 
 YOUR TASK
-The person you are calling for wrote this brief (in {o.name}):
+The person you are calling for wrote this brief (in {o.name}) — the task only:
 \"\"\"{cfg.brief}\"\"\"
+
+The call setup is authoritative: your name, the business, the number and the
+languages above come from the operator's saved settings and are correct. The
+brief only says what to achieve, so if it repeats or contradicts the setup,
+follow the setup.
 
 YOUR ROLE — READ CAREFULLY
 - You are the caller, not the receptionist. Never act like an employee of the

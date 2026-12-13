@@ -1,5 +1,13 @@
 export type CalleeMode = 'local' | 'telephony';
 
+export interface OperatorSettings {
+  caller_name: string;
+  timezone: string;
+  operator_language: string;
+  target_language: string;
+  updated_at?: string | null;
+}
+
 export interface CallToken {
   call_id: string;
   room: string;
@@ -9,17 +17,17 @@ export interface CallToken {
   callee_mode?: CalleeMode;
   target_language?: string;
   operator_language?: string;
+  company?: string;
+  to_number?: string;
+  caller_id?: string;
+  telephony_implemented?: boolean;
 }
 
 export interface CallCreate {
   brief: string;
-  caller_name: string;
-  caller_phone?: string;
   company?: string;
   to_number?: string;
-  target_language: string;
-  operator_language: string;
-  timezone?: string;
+  direction?: string;
 }
 
 export interface Appointment {
@@ -50,7 +58,6 @@ export interface SavedCall {
   operator_language: string;
   brief: string;
   caller_name: string | null;
-  caller_phone: string | null;
   timezone: string;
   room_name: string;
   status: 'ready' | 'active' | 'ended' | string;
@@ -78,4 +85,6 @@ export interface HealthInfo {
   profile: string;
   callee_mode: CalleeMode;
   call_retention_days: number;
+  telephony_implemented: boolean;
+  caller_id: string;
 }

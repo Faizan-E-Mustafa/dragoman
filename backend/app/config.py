@@ -35,6 +35,16 @@ AGENT_NAME = os.getenv("DRAGOMAN_AGENT_NAME", "dragoman")
 CALLEE_MODES = ("local", "telephony")
 CALLEE_MODE = (os.getenv("DRAGOMAN_CALLEE_MODE") or "local").strip().lower()
 
+# Phase 2. The dashboard is built for real calls (it asks for the practice
+# number and shows the calling line), but the SIP trunk is not built yet. The
+# UI keys its "not connected" notices off this flag, so it cannot claim
+# telephony works when it does not. Flip it when the trunk lands.
+TELEPHONY_IMPLEMENTED = False
+
+# Outbound caller ID the callee sees. Supplied by the telephony trunk, never
+# typed by the operator. Empty until Phase 2.
+CALLER_ID = os.getenv("DRAGOMAN_CALLER_ID", "").strip()
+
 _db = os.getenv("DRAGOMAN_DB", "")
 DB_PATH = Path(_db) if _db else ROOT / "dragoman.db"
 if not DB_PATH.is_absolute():

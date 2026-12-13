@@ -1,22 +1,15 @@
-import { useState } from 'react';
-import {
-  ArrowLeftRight,
-  ArrowRight,
-  ChevronDown,
-  PhoneOutgoing,
-  Sparkles,
-  Wand2,
-} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, Info, Sparkles, UserRound, Wand2 } from 'lucide-react';
 
+import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card, CardContent, CardHeader } from '../components/ui/Card';
 import { Field } from '../components/ui/Field';
 import { Input } from '../components/ui/Input';
-import { Select } from '../components/ui/Select';
 import { Textarea } from '../components/ui/Textarea';
 import { useToast } from '../components/ui/Toast';
-import { createCall } from '../lib/api';
-import type { CallToken } from '../lib/types';
+import { createCall, getHealth, getSettings } from '../lib/api';
+import type { CallToken, HealthInfo, OperatorSettings } from '../lib/types';
 
 const LANGS = [
   { code: 'de', label: 'German' },
@@ -25,56 +18,81 @@ const LANGS = [
 
 const SAMPLE =
   'Call a dental practice and book a teeth-cleaning appointment for next week, ' +
-  'preferably in the morning. My name is Mustafa.';
+  'preferably in the morning.';
 
 const MAX_BRIEF = 1200;
 
-export function NewCall({ onStart }: { onStart: (call: CallToken) => void }) {
+export function NewCall({
+  onStart,
+  onOpenSettings,
+}: {
+  onStart: (call: CallToken) => void;
+  onOpenSettings: () => void;
+}) {
   const toast = useToast();
   const [brief, setBrief] = useState('');
-  const [callerName, setCallerName] = useState('');
-  const [callerPhone, setCallerPhone] = useState('');
   const [company, setCompany] = useState('');
   const [toNumber, setToNumber] = useState('');
-  const [targetLanguage, setTargetLanguage] = useState('de');
-  const [operatorLanguage, setOperatorLanguage] = useState('en');
-  const [timezone, setTimezone] = useState(
-    () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Berlin',
-  );
-  const [advanced, setAdvanced] = useState(false);
   const [briefTouched, setBriefTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [settings, setSettings] = useState<OperatorSettings | null>(null);
+  const [health, setHealth] = useState<HealthInfo | null>(null);
+  const [loadingSettings, setLoadingSettings] = useState(true);
+  const [healthLoaded, setHealthLoaded] = useState(false);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const [saved, info] = await Promise.all([getSettings(), getHealth()]);
+        if (cancelled) return;
+        setSettings(saved);
+        setHealth(info);
+      } catch (e) {
+        if (!cancelled) setSettingsError(String(e));
+      } finally {
+        if (!cancelled) {
+          setLoadingSettings(false);
+          setHealthLoaded(true);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const briefValid = brief.trim().length >= 3;
-  const targetLabel = LANGS.find((l) => l.code === targetLanguage)?.label ?? targetLanguage;
+  const callerName = settings?.caller_name?.trim() ?? '';
+  const telephony = health?.telephony_implemented ?? false;
+  const callerId = health?.caller_id || '';
+  const targetLanguage = settings?.target_language ?? 'de';
+  const operatorLanguage = settings?.operator_language ?? 'en';
+  const targetLabel =
+    LANGS.find((l) => l.code === targetLanguage)?.label ?? targetLanguage;
   const operatorLabel =
     LANGS.find((l) => l.code === operatorLanguage)?.label ?? operatorLanguage;
 
-  const swapLanguages = () => {
-    setTargetLanguage(operatorLanguage);
-    setOperatorLanguage(targetLanguage);
-  };
+  // The number is only needed once telephony can actually dial it.
+  const numberValid = !telephony || toNumber.trim().length > 0;
+  const canStart = briefValid && !!callerName && numberValid && !busy;
 
   const submit = async () => {
-    if (!briefValid || busy) return;
+    if (!canStart) return;
     setBusy(true);
     setError(null);
     try {
       const call = await createCall({
         brief: brief.trim(),
-        caller_name: callerName.trim() || 'the caller',
-        caller_phone: callerPhone.trim(),
         company: company.trim(),
         to_number: toNumber.trim(),
-        target_language: targetLanguage,
-        operator_language: operatorLanguage,
-        timezone,
       });
       onStart(call);
     } catch (e) {
-      const message = String(e);
-      setError(message);
+      setError(String(e));
       toast({
         tone: 'error',
         title: 'Could not start the call',
@@ -91,21 +109,48 @@ export function NewCall({ onStart }: { onStart: (call: CallToken) => void }) {
         <div>
           <h1 className="text-xl font-semibold tracking-[-0.02em] text-text">New call</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">
-            Write the brief in your language. The agent delivers it on the call in its
+            Write the task in your language. The agent delivers it on the call in its
             language and speaks natively.
           </p>
         </div>
         <div className="flex items-center gap-2 rounded-full border border-border bg-raised px-3 py-1 text-xs text-muted">
           <Sparkles className="size-3.5 text-accent" aria-hidden />
-          Brief → native call → English transcript
+          Brief → native call → transcript
         </div>
       </div>
+
+      {healthLoaded && !telephony && (
+        <div className="flex items-start gap-2.5 rounded-card border border-border bg-raised/50 px-4 py-3 text-xs leading-relaxed text-muted">
+          <Info className="mt-0.5 size-4 shrink-0 text-faint" aria-hidden />
+          <p>
+            <strong className="font-medium text-text">Telephony isn't connected yet.</strong>{' '}
+            Calls run in local test mode — you play the receptionist. The practice number
+            and calling line are already part of the flow for when the trunk lands.
+          </p>
+        </div>
+      )}
+
+      {!loadingSettings && !callerName && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-warn/40 bg-warn/10 px-4 py-3 text-xs leading-relaxed text-warn">
+          <span className="flex items-start gap-2">
+            <UserRound className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+            <span>
+              {settingsError
+                ? 'Could not load your settings. Check the backend, then open Settings.'
+                : 'Add your name once in Settings — it is used for the AI disclosure.'}
+            </span>
+          </span>
+          <Button variant="secondary" size="sm" onClick={onOpenSettings}>
+            Open Settings
+          </Button>
+        </div>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
         <Card>
           <CardHeader
             title="Brief"
-            description="What should the agent accomplish? Goals, names, times, and anything it should avoid."
+            description="What should the agent accomplish? Goals, preferences and constraints — not your name or the phone number."
             actions={
               <Button
                 variant="ghost"
@@ -150,29 +195,11 @@ export function NewCall({ onStart }: { onStart: (call: CallToken) => void }) {
         <div className="space-y-4">
           <Card>
             <CardHeader
-              title="Your details"
-              description="Used for the AI disclosure and the booking."
+              title="Who to call"
+              description="The business the agent dials."
             />
             <CardContent className="space-y-4">
-              <Field label="Your name" htmlFor="caller-name">
-                <Input
-                  id="caller-name"
-                  value={callerName}
-                  placeholder="e.g. Mustafa"
-                  onChange={(e) => setCallerName(e.target.value)}
-                  disabled={busy}
-                />
-              </Field>
-              <Field label="Your phone" htmlFor="caller-phone" hint="Optional">
-                <Input
-                  id="caller-phone"
-                  value={callerPhone}
-                  placeholder="e.g. +49 170 0000000"
-                  onChange={(e) => setCallerPhone(e.target.value)}
-                  disabled={busy}
-                />
-              </Field>
-              <Field label="Who is being called" htmlFor="company">
+              <Field label="Business name" htmlFor="company">
                 <Input
                   id="company"
                   value={company}
@@ -181,100 +208,58 @@ export function NewCall({ onStart }: { onStart: (call: CallToken) => void }) {
                   disabled={busy}
                 />
               </Field>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader
-              title="Call languages"
-              description="The agent speaks one; you read the transcript in the other."
-            />
-            <CardContent>
-              <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
-                <Field label="Agent speaks" htmlFor="target-language">
-                  <Select
-                    id="target-language"
-                    value={targetLanguage}
-                    onChange={(e) => setTargetLanguage(e.target.value)}
-                    disabled={busy}
-                  >
-                    {LANGS.map((l) => (
-                      <option key={l.code} value={l.code}>
-                        {l.label}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="mb-0.5 size-9 px-0"
-                  onClick={swapLanguages}
+              <Field
+                label="Practice phone"
+                htmlFor="to-number"
+                hint={telephony ? undefined : 'Optional until telephony is connected'}
+                error={
+                  telephony && !toNumber.trim()
+                    ? 'A number is required to dial the business.'
+                    : null
+                }
+              >
+                <Input
+                  id="to-number"
+                  value={toNumber}
+                  placeholder="e.g. +49 30 123456"
+                  inputMode="tel"
+                  onChange={(e) => setToNumber(e.target.value)}
                   disabled={busy}
-                  aria-label="Swap languages"
-                  title="Swap languages"
-                >
-                  <ArrowLeftRight className="size-4" aria-hidden />
-                </Button>
-                <Field label="You read" htmlFor="operator-language">
-                  <Select
-                    id="operator-language"
-                    value={operatorLanguage}
-                    onChange={(e) => setOperatorLanguage(e.target.value)}
-                    disabled={busy}
-                  >
-                    {LANGS.map((l) => (
-                      <option key={l.code} value={l.code}>
-                        {l.label}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
+                />
+              </Field>
+              <div className="flex items-center justify-between gap-3 rounded-control border border-border bg-bg/40 px-3 py-2.5">
+                <div className="min-w-0">
+                  <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-faint">
+                    Calling from
+                  </div>
+                  <div className="truncate text-sm text-text">
+                    {telephony ? callerId || 'Not configured' : 'Not connected'}
+                  </div>
+                </div>
+                <Badge tone={telephony ? 'success' : 'neutral'}>
+                  {telephony ? 'Telephony' : 'Local test'}
+                </Badge>
               </div>
             </CardContent>
           </Card>
 
           <Card>
-            <button
-              type="button"
-              onClick={() => setAdvanced((value) => !value)}
-              className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
-              aria-expanded={advanced}
-            >
-              <div>
-                <div className="text-[15px] font-semibold tracking-[-0.01em]">Advanced</div>
-                <div className="mt-0.5 text-[13px] text-muted">
-                  Direct dial number and timezone.
+            <CardContent className="flex items-center justify-between gap-3 py-3.5">
+              <div className="min-w-0">
+                <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-faint">
+                  Calling as
+                </div>
+                <div className="truncate text-sm text-text">
+                  {callerName || 'Not set'}
+                </div>
+                <div className="mt-0.5 text-xs text-faint">
+                  {targetLabel} call · {operatorLabel} transcript
                 </div>
               </div>
-              <ChevronDown
-                className={`size-4 shrink-0 text-faint transition-transform ${
-                  advanced ? 'rotate-180' : ''
-                }`}
-                aria-hidden
-              />
-            </button>
-            {advanced && (
-              <CardContent className="space-y-4 border-t border-border pt-4">
-                <Field label="Phone number" htmlFor="to-number" hint="Optional">
-                  <Input
-                    id="to-number"
-                    value={toNumber}
-                    placeholder="e.g. +49 30 123456"
-                    onChange={(e) => setToNumber(e.target.value)}
-                    disabled={busy}
-                  />
-                </Field>
-                <Field label="Timezone" htmlFor="timezone">
-                  <Input
-                    id="timezone"
-                    value={timezone}
-                    onChange={(e) => setTimezone(e.target.value)}
-                    disabled={busy}
-                  />
-                </Field>
-              </CardContent>
-            )}
+              <Button variant="ghost" size="sm" onClick={onOpenSettings}>
+                Edit
+              </Button>
+            </CardContent>
           </Card>
         </div>
       </div>
@@ -284,12 +269,19 @@ export function NewCall({ onStart }: { onStart: (call: CallToken) => void }) {
           <div className="min-w-0">
             <p className="text-sm text-text">
               The agent will call{' '}
-              <strong className="font-medium">{company.trim() || 'the business'}</strong> in{' '}
-              <strong className="font-medium">{targetLabel}</strong>.
+              <strong className="font-medium">{company.trim() || 'the business'}</strong>
+              {toNumber.trim() && (
+                <>
+                  {' at '}
+                  <strong className="font-medium">{toNumber.trim()}</strong>
+                </>
+              )}{' '}
+              in <strong className="font-medium">{targetLabel}</strong>.
             </p>
             <p className="mt-0.5 text-xs text-faint">
-              You will read the transcript in {operatorLabel}. You can steer the agent
-              once it is live.
+              {telephony
+                ? `You will read the transcript in ${operatorLabel}. You can steer the agent once it is live.`
+                : 'Local test: your mic plays the callee. You can steer the agent once it is live.'}
             </p>
           </div>
           <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:w-auto sm:flex-nowrap sm:justify-end">
@@ -303,7 +295,7 @@ export function NewCall({ onStart }: { onStart: (call: CallToken) => void }) {
               size="lg"
               className="w-full sm:w-auto"
               loading={busy}
-              disabled={!briefValid}
+              disabled={!canStart}
               onClick={() => void submit()}
             >
               {busy ? 'Connecting…' : 'Start call'}
@@ -312,12 +304,6 @@ export function NewCall({ onStart }: { onStart: (call: CallToken) => void }) {
           </div>
         </div>
       </Card>
-
-      <p className="flex items-center gap-1.5 text-[11px] text-faint">
-        <PhoneOutgoing className="size-3.5" aria-hidden />
-        Telephony is not connected yet: this joins a local test room, where your mic plays
-        the callee.
-      </p>
     </div>
   );
 }
