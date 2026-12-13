@@ -104,3 +104,15 @@ the app's own turn-by-turn record.
 Before recording, the local test rows in `dragoman.db` were backed up to
 `video/out/backup/` and cleared so the booking screen shows a single
 appointment.
+
+## In-app demo
+
+`scripts/video/build_demo_assets.py` turns the same captured call into the
+static assets used by the dashboard's **See a demo** player:
+
+- `frontend/public/demo/call.opus` — the 54 s call bed with the instruction.
+- `frontend/public/demo/demo.json` — turns, timings, notes and the booking.
+
+It needs the local capture and the demo call in `dragoman.db`; the committed
+files are what the app reads. The player itself is documented in the main
+README.

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Info, Sparkles, UserRound, Wand2 } from 'lucide-react';
+import { ArrowRight, Info, Play, Sparkles, UserRound, Wand2 } from 'lucide-react';
 
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
@@ -25,9 +25,11 @@ const MAX_BRIEF = 1200;
 export function NewCall({
   onStart,
   onOpenSettings,
+  onOpenDemo,
 }: {
   onStart: (call: CallToken) => void;
   onOpenSettings: () => void;
+  onOpenDemo: () => void;
 }) {
   const toast = useToast();
   const [brief, setBrief] = useState('');
@@ -113,9 +115,15 @@ export function NewCall({
             language and speaks natively.
           </p>
         </div>
-        <div className="flex items-center gap-2 rounded-full border border-border bg-raised px-3 py-1 text-xs text-muted">
-          <Sparkles className="size-3.5 text-accent" aria-hidden />
-          Brief → native call → transcript
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" size="sm" onClick={onOpenDemo}>
+            <Play className="size-3.5" aria-hidden />
+            See a demo
+          </Button>
+          <div className="flex items-center gap-2 rounded-full border border-border bg-raised px-3 py-1 text-xs text-muted">
+            <Sparkles className="size-3.5 text-accent" aria-hidden />
+            Brief → native call → transcript
+          </div>
         </div>
       </div>
 

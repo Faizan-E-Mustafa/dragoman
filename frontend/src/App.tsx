@@ -4,6 +4,7 @@ import {
   History as HistoryIcon,
   PhoneIncoming,
   PhoneOutgoing,
+  Play,
   Radio,
   Settings2,
 } from 'lucide-react';
@@ -11,6 +12,7 @@ import {
 import { BrandMark } from './components/BrandMark';
 import { ThemeToggle } from './components/ThemeToggle';
 import { Badge } from './components/ui/Badge';
+import { Button } from './components/ui/Button';
 import { StatusDot } from './components/ui/StatusDot';
 import { Tabs, type TabItem } from './components/ui/Tabs';
 import { ToastProvider } from './components/ui/Toast';
@@ -19,6 +21,7 @@ import { EmptyState } from './components/ui/EmptyState';
 import { Card } from './components/ui/Card';
 import type { CallToken } from './lib/types';
 import { Appointments } from './views/Appointments';
+import { DemoCall } from './views/DemoCall';
 import { History } from './views/History';
 import { LiveCall } from './views/LiveCall';
 import { NewCall } from './views/NewCall';
@@ -56,6 +59,7 @@ export default function App() {
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [endedAt, setEndedAt] = useState<number | null>(null);
   const [historyFocus, setHistoryFocus] = useState<string | null>(null);
+  const [demoOpen, setDemoOpen] = useState(false);
   // Callbacks from an unmounting LiveKitRoom can arrive after a new call has
   // started; compare against the ref so a stale disconnect cannot end it.
   const callRef = useRef<CallToken | null>(null);
@@ -71,6 +75,7 @@ export default function App() {
     setEnded(false);
     setStartedAt(Date.now());
     setEndedAt(null);
+    setDemoOpen(false);
     setTab('call');
   };
 
@@ -175,27 +180,43 @@ export default function App() {
                 </div>
               </div>
 
-              <Tabs
-                items={tabs}
-                value={tab}
-                onChange={(next) => setTab(next as Tab)}
-                ariaLabel="Dragoman sections"
-              />
+              {!demoOpen && (
+                <Tabs
+                  items={tabs}
+                  value={tab}
+                  onChange={(next) => {
+                    setDemoOpen(false);
+                    setTab(next as Tab);
+                  }}
+                  ariaLabel="Dragoman sections"
+                />
+              )}
             </div>
           </header>
 
           <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-            {tab === 'new' && (
+            {demoOpen && (
+              <DemoCall
+                onClose={() => setDemoOpen(false)}
+                onStartCall={() => {
+                  setDemoOpen(false);
+                  setTab('new');
+                }}
+              />
+            )}
+
+            {!demoOpen && tab === 'new' && (
               <NewCall
                 onStart={startCall}
                 onOpenSettings={() => setTab('settings')}
+                onOpenDemo={() => setDemoOpen(true)}
               />
             )}
 
             {call && (
               // Kept mounted while another tab is open so the transcript survives
               // the trip to Appointments and back. A new call gets a new key.
-              <div hidden={tab !== 'call'}>
+              <div hidden={demoOpen || tab !== 'call'}>
                 <LiveCall
                   key={call.call_id}
                   call={call}
@@ -207,27 +228,29 @@ export default function App() {
               </div>
             )}
 
-            {tab === 'call' && !call && (
+            {!demoOpen && tab === 'call' && !call && (
               <Card>
                 <EmptyState
                   icon={PhoneIncoming}
                   title="No active call"
                   description="Start a call to see the live English transcript and steer the agent while it speaks."
                   action={
-                    <button
-                      type="button"
-                      onClick={() => setTab('new')}
-                      className="inline-flex h-9 items-center gap-2 rounded-control bg-accent px-3.5 text-sm font-medium text-ink transition-colors hover:bg-accent-strong"
-                    >
-                      <PhoneOutgoing className="size-4" aria-hidden />
-                      Start a call
-                    </button>
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      <Button variant="primary" onClick={() => setTab('new')}>
+                        <PhoneOutgoing className="size-4" aria-hidden />
+                        Start a call
+                      </Button>
+                      <Button variant="secondary" onClick={() => setDemoOpen(true)}>
+                        <Play className="size-4" aria-hidden />
+                        See a demo
+                      </Button>
+                    </div>
                   }
                 />
               </Card>
             )}
 
-            {tab === 'history' && (
+            {!demoOpen && tab === 'history' && (
               <History
                 onStartCall={() => setTab('new')}
                 focusCallId={historyFocus}
@@ -235,14 +258,14 @@ export default function App() {
               />
             )}
 
-            {tab === 'appointments' && (
+            {!demoOpen && tab === 'appointments' && (
               <Appointments
                 onStartCall={() => setTab('new')}
                 onOpenCall={openInHistory}
               />
             )}
 
-            {tab === 'settings' && <Settings />}
+            {!demoOpen && tab === 'settings' && <Settings />}
 
             <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4 text-[11px] text-faint">
               <span>AI calls on your behalf · operator dashboard</span>

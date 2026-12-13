@@ -14,7 +14,8 @@ Working today: the **local browser dashboard**, which is the preferred way to
 use Dragoman, plus a terminal **console mode** for quick pipeline checks. Both
 run on either LiveKit Cloud + LiveKit Inference or self-hosted LiveKit + Deepgram
 + OpenRouter. Calls run in local test mode, where your microphone plays the
-receptionist.
+receptionist. A **recorded demo call** is available from *New call → See a demo*;
+it shows the full flow without telephony.
 
 Still open:
 
@@ -193,6 +194,24 @@ explanation of who the callee is:
 Microphone capture needs a secure context: `localhost` (as served by Vite) or
 HTTPS. Opening the dashboard over plain HTTP from another machine will block both
 your call mic and *Hold to speak*.
+
+### See the demo call
+
+**New call → See a demo** replays a recorded 54-second call inside the dashboard:
+the brief, the German audio, the English transcript, the mid-call steering step
+and the booking. It is not a live line and uses no microphone, keys or LiveKit;
+telephony is still the open task. The player is also available from the empty
+**Live** tab.
+
+The player reads two static files, `frontend/public/demo/call.opus` and
+`demo.json`. Regenerate them from the local capture with:
+
+```bash
+python3 scripts/video/build_demo_assets.py
+```
+
+The script needs `video/out/`, `video/audio/` and the demo call in `dragoman.db`;
+the committed files are what ships.
 
 1. **Settings** — save your name, timezone and the two languages once. They are
    reused for every call; the New call form never asks for them again.

@@ -88,3 +88,39 @@ export interface HealthInfo {
   telephony_implemented: boolean;
   caller_id: string;
 }
+
+/** Static files in `frontend/public/demo`, produced by build_demo_assets.py. */
+export interface DemoTurn {
+  start: number;
+  end: number;
+  role: TranscriptLine['role'];
+  original: string;
+  english: string;
+  note: string;
+}
+
+export interface DemoBooking {
+  title: string;
+  title_en: string;
+  start_time: string;
+  duration_min: number;
+  timezone: string;
+  attendee_name: string | null;
+  status: string;
+}
+
+export interface DemoData {
+  call_id: string;
+  company: string;
+  brief: string;
+  caller_name: string | null;
+  target_language: string;
+  operator_language: string;
+  duration: number;
+  steer_at: number;
+  instruction_at: number;
+  resume_at: number;
+  instruction: string;
+  turns: DemoTurn[];
+  booking: DemoBooking;
+}
