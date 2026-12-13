@@ -166,6 +166,7 @@ const vertEnd = shell9(`
     <h1 class="accent" style="margin-top:8px">It speaks<br>German.</h1>
     <p class="lede" style="margin-top:36px">Tell it what you need. Watch the transcript. Steer by voice.</p>
     <p class="lede" style="margin-top:12px; font-size:22px; color:#7a8398">This demo is a dental practice. The same call works for a salon, a plumber, a hotel.</p>
+    <p class="lede" style="margin-top:10px; font-size:20px; color:#7a8398">Watch the recorded demo: faizan-e-mustafa.github.io/dragoman</p>
   </div>
   <div style="margin-top:auto">
     <div class="mono" style="font-size:22px">github.com/Faizan-E-Mustafa/dragoman</div>
@@ -327,6 +328,7 @@ const end16 = shell16(`
     <h1 style="font-size:86px; margin-top:16px">You write English.<br><span class="accent">It speaks German.</span></h1>
     <p class="lede" style="margin-top:24px">Tell it what you need. Watch the transcript. Steer by voice.</p>
     <p class="lede" style="margin-top:12px; font-size:18px; color:#7a8398">This demo is a dental practice. The same call works for a salon, a plumber, a hotel.</p>
+    <p class="lede" style="margin-top:10px; font-size:18px; color:#7a8398">Watch the recorded demo: faizan-e-mustafa.github.io/dragoman</p>
   </div>
   <div class="foot"><span class="mono">github.com/Faizan-E-Mustafa/dragoman</span><span class="chip" style="border-color:rgba(62,207,142,.4)"><span class="dot" style="background:#3ecf8e"></span>Open source · LiveKit + Deepgram</span></div>
 `);

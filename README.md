@@ -8,14 +8,19 @@ availability, negotiates in German (or the other way round), and records what
 gets agreed. You watch a live English transcript and can type or speak
 corrections mid-call.
 
+[![Watch the recorded Dragoman call](video/dragoman-thumbnail.png)](https://faizan-e-mustafa.github.io/dragoman/)
+
+**▶ Watch the recorded call:** [interactive player](https://faizan-e-mustafa.github.io/dragoman/) · [16:9 video](https://github.com/Faizan-E-Mustafa/dragoman/raw/main/video/dragoman-linkedin-v2.mp4) · [9:16 video](https://github.com/Faizan-E-Mustafa/dragoman/raw/main/video/dragoman-telephony-9x16.mp4)
+
 ## Status
 
 Working today: the **local browser dashboard**, which is the preferred way to
 use Dragoman, plus a terminal **console mode** for quick pipeline checks. Both
 run on either LiveKit Cloud + LiveKit Inference or self-hosted LiveKit + Deepgram
 + OpenRouter. Calls run in local test mode, where your microphone plays the
-receptionist. A **recorded demo call** is available from *New call → See a demo*;
-it shows the full flow without telephony.
+receptionist. A **recorded demo** is available at the [public player](https://faizan-e-mustafa.github.io/dragoman/)
+or from *New call → Watch the recorded call*; it shows the full flow without
+telephony.
 
 Still open:
 
@@ -197,7 +202,7 @@ your call mic and *Hold to speak*.
 
 ### See the demo call
 
-**New call → See a demo** replays a recorded one-minute call inside the dashboard:
+**New call → Watch the recorded call** replays a recorded one-minute call inside the dashboard:
 the request, the German audio, the English transcript, the mid-call steering step
 and the booking. It is not a live line and uses no microphone, keys or LiveKit;
 telephony is still the open task. The player is also available from the empty

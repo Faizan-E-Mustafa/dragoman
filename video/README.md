@@ -108,7 +108,7 @@ appointment.
 ## In-app demo
 
 `scripts/video/build_demo_assets.py` turns the same captured call into the
-static assets used by the dashboard's **See a demo** player:
+static assets used by the dashboard's **Watch the recorded call** player:
 
 - `frontend/public/demo/call.opus` — the call bed with the instruction.
 - `frontend/public/demo/demo.json` — turns, timings, notes and the booking.

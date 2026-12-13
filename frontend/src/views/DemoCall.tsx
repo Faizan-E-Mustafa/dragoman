@@ -95,12 +95,21 @@ function RecapItem({ children }: { children: ReactNode }) {
  * the English turns, the steering beat and the resulting booking. No
  * microphone, LiveKit or backend call is involved.
  */
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+const DEMO_JSON = `${BASE}/demo/demo.json`;
+const DEMO_AUDIO = `${BASE}/demo/call.opus`;
+
 export function DemoCall({
   onClose,
   onStartCall,
+  standalone = false,
+  startLabel = 'Start a real call',
 }: {
   onClose: () => void;
   onStartCall: () => void;
+  /** Public demo page: hide Close and use a different primary CTA. */
+  standalone?: boolean;
+  startLabel?: string;
 }) {
   const toast = useToast();
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -122,7 +131,7 @@ export function DemoCall({
     setLoading(true);
     setLoadError(null);
     try {
-      const response = await fetch('/demo/demo.json', { cache: 'no-cache' });
+      const response = await fetch(DEMO_JSON, { cache: 'no-cache' });
       if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
       setData((await response.json()) as DemoData);
     } catch (error) {
@@ -329,16 +338,18 @@ export function DemoCall({
                 {playing ? 'Pause' : 'Resume'}
               </Button>
             )}
-            <Button variant="ghost" size="sm" onClick={close}>
-              <X className="size-3.5" aria-hidden />
-              Close
-            </Button>
+            {!standalone && (
+              <Button variant="ghost" size="sm" onClick={close}>
+                <X className="size-3.5" aria-hidden />
+                Close
+              </Button>
+            )}
           </div>
         </header>
 
         <audio
           ref={audioRef}
-          src="/demo/call.opus"
+          src={DEMO_AUDIO}
           preload="auto"
           onEnded={finish}
           onError={() =>
@@ -599,7 +610,7 @@ export function DemoCall({
                       <div className="flex flex-wrap items-center gap-2">
                         <Button variant="primary" onClick={onStartCall}>
                           <ArrowRight className="size-4" aria-hidden />
-                          Start a real call
+                          {startLabel}
                         </Button>
                         <Button variant="secondary" onClick={replay}>
                           <RotateCcw className="size-4" aria-hidden />

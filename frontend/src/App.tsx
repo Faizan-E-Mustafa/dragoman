@@ -242,7 +242,7 @@ export default function App() {
                       </Button>
                       <Button variant="secondary" onClick={() => setDemoOpen(true)}>
                         <Play className="size-4" aria-hidden />
-                        See a demo
+                        Watch the recorded call
                       </Button>
                     </div>
                   }

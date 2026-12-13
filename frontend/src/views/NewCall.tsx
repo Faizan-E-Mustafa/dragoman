@@ -115,17 +115,49 @@ export function NewCall({
             {targetLabel}.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={onOpenDemo}>
-            <Play className="size-3.5" aria-hidden />
-            See a demo
-          </Button>
-          <div className="flex items-center gap-2 rounded-full border border-border bg-raised px-3 py-1 text-xs text-muted">
-            <Sparkles className="size-3.5 text-accent" aria-hidden />
-            What you want → call → transcript
-          </div>
+        <div className="flex items-center gap-2 rounded-full border border-border bg-raised px-3 py-1 text-xs text-muted">
+          <Sparkles className="size-3.5 text-accent" aria-hidden />
+          What you want → call → transcript
         </div>
       </div>
+
+      <Card className="overflow-hidden border-accent/30 bg-accent/[0.035]">
+        <div className="grid sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+          <button
+            type="button"
+            onClick={onOpenDemo}
+            aria-label="Watch the recorded demo"
+            className="group relative block aspect-video w-full overflow-hidden bg-bg sm:aspect-auto"
+          >
+            <img
+              src={`${import.meta.env.BASE_URL}demo/call.png`}
+              alt=""
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+            />
+            <span className="absolute inset-0 flex items-center justify-center bg-bg/25">
+              <span className="flex size-14 items-center justify-center rounded-full bg-accent text-ink shadow-lg transition-transform duration-200 group-hover:scale-105">
+                <Play className="size-6" aria-hidden />
+              </span>
+            </span>
+          </button>
+          <div className="flex flex-col justify-center gap-2 p-5 sm:p-6">
+            <Badge tone="accent" className="self-start">Recorded demo</Badge>
+            <h2 className="text-lg font-semibold tracking-[-0.01em] text-text">
+              See how a call works
+            </h2>
+            <p className="text-sm leading-relaxed text-muted">
+              A one-minute recorded call: the request, the German call, the English
+              transcript and the booking. No setup.
+            </p>
+            <div className="mt-2">
+              <Button variant="primary" onClick={onOpenDemo}>
+                <Play className="size-4" aria-hidden />
+                Watch the recorded call
+              </Button>
+            </div>
+          </div>
+        </div>
+      </Card>
 
       {healthLoaded && !telephony && (
         <div className="flex items-start gap-2.5 rounded-card border border-border bg-raised/50 px-4 py-3 text-xs leading-relaxed text-muted">
