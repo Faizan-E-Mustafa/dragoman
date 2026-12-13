@@ -83,7 +83,7 @@ export function Tabs({
               item.disabled && 'cursor-not-allowed text-faint hover:text-faint',
             )}
           >
-            {Icon && <Icon className="size-4" aria-hidden />}
+            {Icon && <Icon className="hidden size-4 sm:block" aria-hidden />}
             <span>{item.label}</span>
             {item.badge}
           </button>

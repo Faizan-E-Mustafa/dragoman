@@ -42,7 +42,7 @@ Direction is per-call config: English brief → German call, or German brief →
 | STT | **Deepgram Nova-3** (streaming, German) | Streaming partials required for realtime; German supported; $200 signup credit |
 | TTS | **Deepgram Aura-2** (German) | German supported; shares the same Deepgram key and credit as STT |
 | Booking backend | **Local calendar store + dashboard** | The caller's own record of what was agreed; zero cost, zero setup. The agent does **not** hold the business's availability |
-| Compliance | Announce AI; **no recording, no transcript storage** | Sidesteps German recording-consent law entirely |
+| Compliance | Announce AI; **no audio recording**; transcripts persisted with a configurable TTL (default 7 days) | Sidesteps German recording-consent law; the transcript TTL bounds retention |
 | Operator oversight (Phase 1) | Live English transcript + typed text injection | Matches "watch and correct", not "take over" |
 
 ### Why OpenRouter is LLM-only (verified)
@@ -109,7 +109,9 @@ Rules that matter:
 
 - **The agent speaks German only.** The brief is in English; the instruction to the model is explicit about the output language.
 - **The first utterance in German discloses the AI.** e.g. *"Guten Tag, ich bin ein KI-Assistent und rufe im Auftrag von … an."*
-- **No recording, no transcript persistence.** Transcript lives only inside the live session.
+- **No audio recording. Transcripts are persisted server-side** with a
+  configurable TTL (`DRAGOMAN_CALL_RETENTION_DAYS`, default 7 days; `0` keeps
+  them indefinitely). The live transcript stream is unchanged.
 - **Operator commands must NOT use `lk.chat`.** On a phone call `lk.chat` is wired to the callee, so operator text there would be treated as the callee's words and corrupt the conversation history. Use a dedicated topic handled separately.
 
 ### Command grammar (Phase 1)
@@ -264,7 +266,8 @@ LIVEKIT_API_SECRET=...
 ## 13. Compliance
 
 - Always announce the AI and on whose behalf, as the agent's first utterance.
-- No audio recording, no transcript persistence → no German recording-consent obligation.
+- No audio recording; transcript persistence is bounded by a configurable TTL,
+  so the recording-consent obligation is still avoided.
 - Store only call metadata and the resulting booking.
 - If this ever leaves the test phase: consider EU data residency and the legality of automated calls to businesses in Germany (not legal advice).
 

@@ -1,4 +1,11 @@
-import type { Appointment, CallCreate, CallToken } from './types';
+import type {
+  Appointment,
+  CallCreate,
+  CallToken,
+  HealthInfo,
+  SavedCall,
+  SavedCallDetail,
+} from './types';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
@@ -24,4 +31,16 @@ export function endCall(callId: string): Promise<unknown> {
 
 export function listAppointments(): Promise<Appointment[]> {
   return request<Appointment[]>('/api/appointments');
+}
+
+export function getHealth(): Promise<HealthInfo> {
+  return request<HealthInfo>('/api/health');
+}
+
+export function listCalls(): Promise<SavedCall[]> {
+  return request<SavedCall[]>('/api/calls');
+}
+
+export function getCall(callId: string): Promise<SavedCallDetail> {
+  return request<SavedCallDetail>(`/api/calls/${encodeURIComponent(callId)}`);
 }

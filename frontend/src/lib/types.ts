@@ -39,3 +39,42 @@ export interface TranscriptLine {
   original: string;
   english: string;
 }
+
+export interface SavedCall {
+  id: string;
+  created_at: string;
+  direction: string;
+  to_number: string | null;
+  company: string | null;
+  target_language: string;
+  operator_language: string;
+  brief: string;
+  caller_name: string | null;
+  caller_phone: string | null;
+  timezone: string;
+  room_name: string;
+  status: 'ready' | 'active' | 'ended' | string;
+  outcome: string | null;
+  ended_at: string | null;
+  line_count: number;
+}
+
+export interface SavedTranscriptLine {
+  id: string;
+  role: TranscriptLine['role'];
+  original: string;
+  english: string;
+  created_at: string;
+}
+
+export interface SavedCallDetail {
+  call: SavedCall;
+  lines: SavedTranscriptLine[];
+}
+
+export interface HealthInfo {
+  ok: boolean;
+  profile: string;
+  callee_mode: CalleeMode;
+  call_retention_days: number;
+}

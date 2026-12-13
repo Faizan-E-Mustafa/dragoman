@@ -40,6 +40,9 @@ class CallConfig:
     # the operator (who role-plays the callee); telephony points it at the SIP
     # participant. Empty means "the first participant in the room".
     callee_identity: str = ""
+    # Backend call id, included in dispatch metadata. Empty in console mode,
+    # where there is no saved call to attach a transcript to.
+    call_id: str = ""
 
     @property
     def target(self):

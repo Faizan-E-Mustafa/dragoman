@@ -15,38 +15,8 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { Skeleton } from '../components/ui/Skeleton';
 import { useToast } from '../components/ui/Toast';
 import { listAppointments } from '../lib/api';
+import { formatDateTime, formatRelative, parseDate } from '../lib/format';
 import type { Appointment } from '../lib/types';
-
-function parseDate(iso: string) {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
-function fmt(iso: string) {
-  const date = parseDate(iso);
-  if (!date) return iso;
-  return date.toLocaleString(undefined, {
-    weekday: 'short',
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
-
-function relative(iso: string) {
-  const date = parseDate(iso);
-  if (!date) return '';
-  const diff = date.getTime() - Date.now();
-  const abs = Math.abs(diff);
-  const unit = abs < 60_000 ? 'second' : abs < 3_600_000 ? 'minute' : abs < 86_400_000 ? 'hour' : 'day';
-  const divisor =
-    unit === 'second' ? 1000 : unit === 'minute' ? 60_000 : unit === 'hour' ? 3_600_000 : 86_400_000;
-  return new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }).format(
-    Math.round(diff / divisor),
-    unit,
-  );
-}
 
 function statusTone(status: string): BadgeTone {
   const value = status.toLowerCase();
@@ -189,9 +159,9 @@ export function Appointments({ onStartCall }: { onStartCall: () => void }) {
                         className="border-b border-border/70 transition-colors last:border-0 hover:bg-overlay"
                       >
                         <td className="whitespace-nowrap px-5 py-3.5">
-                          <div className="text-text">{fmt(row.start_time)}</div>
+                          <div className="text-text">{formatDateTime(row.start_time)}</div>
                           <div className="mt-0.5 text-xs text-faint">
-                            {relative(row.start_time)}
+                            {formatRelative(row.start_time)}
                             {row.duration_min ? ` · ${row.duration_min} min` : ''}
                           </div>
                         </td>
@@ -226,7 +196,7 @@ export function Appointments({ onStartCall }: { onStartCall: () => void }) {
                         <div className="text-sm font-medium text-text">{row.title}</div>
                         <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
                           <Clock className="size-3.5 shrink-0 text-faint" aria-hidden />
-                          {fmt(row.start_time)}
+                          {formatDateTime(row.start_time)}
                           {row.duration_min ? ` · ${row.duration_min} min` : ''}
                         </div>
                       </div>
@@ -234,7 +204,7 @@ export function Appointments({ onStartCall }: { onStartCall: () => void }) {
                     </div>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-faint">
                       {row.attendee_name && <span>{row.attendee_name}</span>}
-                      <span>{relative(row.start_time)}</span>
+                      <span>{formatRelative(row.start_time)}</span>
                       {row.call_id && (
                         <span className="font-mono" title={row.call_id}>
                           {row.call_id}

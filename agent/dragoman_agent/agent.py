@@ -28,7 +28,7 @@ from livekit.agents.beta import EndCallTool
 from livekit.agents.voice.room_io import RoomOptions
 from livekit.plugins import silero
 
-from . import config
+from . import callstore, config
 from .brief import (
     CallConfig,
     build_greeting_instructions,
@@ -81,6 +81,19 @@ async def dragoman_agent(ctx: JobContext) -> None:
     config.validate()
 
     cfg = CallConfig.from_job_metadata(ctx.job.metadata) or default_call_config()
+    # Set by the backend dispatch metadata. Empty in console mode, where there
+    # is no saved call record to attach a transcript to.
+    call_id = cfg.call_id.strip()
+
+    async def _save_operator_line(text: str) -> None:
+        await asyncio.to_thread(
+            callstore.record_transcript_line,
+            config.DB_PATH,
+            call_id=call_id,
+            role="operator",
+            original=text,
+            english=text,
+        )
 
     # A second STT, in the operator's language, for spoken instructions. The
     # session's STT is busy streaming the callee in the call language and cannot
@@ -98,17 +111,33 @@ async def dragoman_agent(ctx: JobContext) -> None:
     # moment, and LiveKit does not buffer text streams — a line typed in that
     # window has no handler to land on. Registering first lets us buffer it and
     # replay it via `mark_ready()` once the session is actually running.
-    control = ControlChannel(cfg, instruction_stt=instruction_stt)
+    #
+    # The schema is opened first so a line arriving immediately still has a
+    # transcript table to write to.
+    init_db(config.DB_PATH)
+    callstore.init_callstore(config.DB_PATH)
+
+    control = ControlChannel(
+        cfg,
+        instruction_stt=instruction_stt,
+        on_operator_line=_save_operator_line if call_id else None,
+    )
     control.register(ctx.room)
 
     await ctx.connect()
-    init_db(config.DB_PATH)
+    if call_id:
+        try:
+            await asyncio.to_thread(
+                callstore.mark_call_active, config.DB_PATH, call_id
+            )
+        except Exception:  # noqa: BLE001 - a status write must not break audio
+            logger.exception("failed to mark call %s active", call_id)
 
     data = AgentData(
         cfg=cfg,
         tz=ZoneInfo(cfg.timezone),
         db_path=str(config.DB_PATH),
-        call_id=ctx.room.name,
+        call_id=call_id or ctx.room.name,
     )
 
     target = cfg.target
@@ -155,19 +184,39 @@ async def dragoman_agent(ctx: JobContext) -> None:
 
     async def _translate_and_publish(role: str, text: str) -> None:
         english = await translator.to_english(text, target.name)
+        english = english or text
         control.publish_transcript(
-            ctx.room, role=role, original=text, english=english or text
+            ctx.room, role=role, original=text, english=english
         )
+        if call_id:
+            try:
+                await asyncio.to_thread(
+                    callstore.record_transcript_line,
+                    config.DB_PATH,
+                    call_id=call_id,
+                    role=role,
+                    original=text,
+                    english=english,
+                )
+            except Exception:  # noqa: BLE001 - saving must not break the call
+                logger.exception("failed to save transcript line")
 
-    async def _log_usage() -> None:
+    async def _on_shutdown() -> None:
         logger.info(
             "call ended room=%s lang=%s usage=%s",
             ctx.room.name,
             target.code,
             session.usage,
         )
+        if call_id:
+            try:
+                await asyncio.to_thread(
+                    callstore.mark_call_ended, config.DB_PATH, call_id
+                )
+            except Exception:  # noqa: BLE001
+                logger.exception("failed to mark call %s ended", call_id)
 
-    ctx.add_shutdown_callback(_log_usage)
+    ctx.add_shutdown_callback(_on_shutdown)
 
     # Bind the agent's ears to the callee, not just "whoever joined first".
     # Local testing points this at the operator (who role-plays the callee);

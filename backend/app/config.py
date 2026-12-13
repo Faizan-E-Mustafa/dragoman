@@ -40,6 +40,14 @@ DB_PATH = Path(_db) if _db else ROOT / "dragoman.db"
 if not DB_PATH.is_absolute():
     DB_PATH = (ROOT / DB_PATH).resolve()
 
+# How long saved calls and their transcripts are kept. 0 disables expiry.
+_raw_retention = (os.getenv("DRAGOMAN_CALL_RETENTION_DAYS") or "").strip()
+try:
+    _retention = int(_raw_retention) if _raw_retention else 7
+except ValueError:
+    _retention = 7
+CALL_RETENTION_DAYS = max(0, _retention)
+
 # Where the Vite dev server runs.
 CORS_ORIGINS = os.getenv(
     "DRAGOMAN_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"

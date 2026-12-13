@@ -28,6 +28,7 @@ import io
 import json
 import logging
 import time
+from collections.abc import Awaitable, Callable
 
 import av
 from livekit import rtc
@@ -138,9 +139,13 @@ class ControlChannel:
         cfg: CallConfig,
         *,
         instruction_stt: stt.STT | None = None,
+        on_operator_line: Callable[[str], Awaitable[None]] | None = None,
     ) -> None:
         self._cfg = cfg
         self._instruction_stt = instruction_stt
+        # Optional persistence hook: every typed/spoken operator line is handed
+        # to this callback so the saved transcript includes the operator side.
+        self._on_operator_line = on_operator_line
         # The session is attached once it has been built, and `mark_ready()` is
         # called once it is actually running. Before that, incoming lines are
         # buffered: `session.generate_reply()` raises while the session is not
@@ -203,6 +208,7 @@ class ControlChannel:
         if not text:
             return
         logger.info("control from %s: %r", identity, text)
+        await self._record_operator(text)
         await self._run_dispatch(identity, text)
 
     async def _handle_instruction(
@@ -257,9 +263,19 @@ class ControlChannel:
             return
 
         logger.info("voice instruction from %s mode=%s: %r", identity, mode, text)
+        await self._record_operator(text)
         # Echo what was heard so the dashboard can show it, then act.
         self._publish_instruction(text=text, mode=mode)
         await self._run_dispatch(identity, text, mode)
+
+    async def _record_operator(self, text: str) -> None:
+        callback = self._on_operator_line
+        if callback is None or not text.strip():
+            return
+        try:
+            await callback(text)
+        except Exception:  # noqa: BLE001
+            logger.exception("failed to save operator transcript line")
 
     async def _run_dispatch(
         self, identity: str, text: str, voice_mode: str | None = None

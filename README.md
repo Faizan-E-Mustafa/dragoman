@@ -28,7 +28,8 @@ spoken instruction ──► operator.instruction.audio ──► operator STT �
 - **LLM / STT / TTS**: depends on the route you pick (see below).
 - **Transport**: depends on the route you pick (see below).
 - **Booking**: local SQLite calendar, mirrored in the dashboard.
-- No recording, no transcript storage — announcement only.
+- No audio recording. English transcripts are saved to SQLite and auto-deleted
+  after the retention window (default 7 days).
 
 ## Routes
 
@@ -43,6 +44,11 @@ Testers run the whole app on their own device. Pick one route in
 `selfhosted` can use a local LiveKit server (started by `dev.sh`) or a remote one
 (`wss://…`, run by you). It is still your own server either way — not LiveKit
 Cloud.
+
+Calls and transcripts are saved in `dragoman.db`. Set
+`DRAGOMAN_CALL_RETENTION_DAYS` (default `7`; `0` keeps them forever) to control
+how long they are kept. Expired calls are purged at startup, hourly, and before
+the history API returns data.
 
 ## Prerequisites
 
@@ -184,10 +190,13 @@ your call mic and *Speak*.
      equivalent of Note; `/end` hangs up.
    - Spoken instructions can never trigger `/end`: only typed text is parsed as
      a command.
-4. **Appointments** lists what got booked. After a call ends, the **Live** tab
+4. **History** lists saved calls and their transcripts — agent, callee and your
+   own typed/spoken lines. Open a call to read it. Calls are written to the local
+   SQLite file and deleted after `DRAGOMAN_CALL_RETENTION_DAYS` (default 7;
+   set `0` to keep them).
+5. **Appointments** lists what got booked. After a call ends, the **Live** tab
    stays available and keeps the transcript on screen until you start another
-   call or reload — switch to Appointments and back without losing it. The
-   transcript is memory-only; nothing is written to disk.
+   call or reload; the same call is in **History**.
 
 ## Console mode (no server, no browser, no phone)
 

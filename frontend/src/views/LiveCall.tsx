@@ -14,9 +14,7 @@ import {
 } from 'livekit-client';
 import {
   ArrowDown,
-  Bot,
-  CalendarDays,
-  Hand,
+  History,
   Info,
   MessageSquareText,
   Mic,
@@ -36,6 +34,7 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { Input } from '../components/ui/Input';
 import { Spinner } from '../components/ui/Spinner';
 import { StatusDot, type StatusTone } from '../components/ui/StatusDot';
+import { TranscriptLineView } from '../components/TranscriptLineView';
 import { useToast } from '../components/ui/Toast';
 import { cn } from '../lib/cn';
 import { endCall } from '../lib/api';
@@ -58,33 +57,6 @@ type Pending =
 
 type DisplayLine = TranscriptLine & { at: number };
 
-const ROLE: Record<
-  TranscriptLine['role'],
-  { label: string; icon: LucideIcon; color: string; border: string; bg: string }
-> = {
-  agent: {
-    label: 'Agent',
-    icon: Bot,
-    color: 'text-accent',
-    border: 'border-accent/45',
-    bg: 'bg-accent/[0.045]',
-  },
-  callee: {
-    label: 'Callee',
-    icon: Hand,
-    color: 'text-muted',
-    border: 'border-border-strong',
-    bg: 'bg-overlay',
-  },
-  operator: {
-    label: 'You',
-    icon: Volume2,
-    color: 'text-warn',
-    border: 'border-warn/45',
-    bg: 'bg-warn/[0.045]',
-  },
-};
-
 const MODES: { value: InstructionMode; label: string; icon: LucideIcon }[] = [
   { value: 'say', label: 'Say', icon: Volume2 },
   { value: 'note', label: 'Note', icon: StickyNote },
@@ -103,10 +75,6 @@ function formatDuration(seconds: number) {
   return minutes > 0 ? `${minutes}m ${rest}s` : `${rest}s`;
 }
 
-function clock(at: number) {
-  return new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
-
 /**
  * The operator joins the same room as the agent. In local testing they also
  * play the callee (the receptionist); in telephony a real phone participant is
@@ -117,13 +85,13 @@ export function LiveCall({
   ended,
   onEnded,
   onNewCall,
-  onViewAppointments,
+  onViewHistory,
 }: {
   call: CallToken;
   ended: boolean;
   onEnded: () => void;
   onNewCall: () => void;
-  onViewAppointments: () => void;
+  onViewHistory: () => void;
 }) {
   return (
     <LiveKitRoom
@@ -139,7 +107,7 @@ export function LiveCall({
         ended={ended}
         onEnded={onEnded}
         onNewCall={onNewCall}
-        onViewAppointments={onViewAppointments}
+        onViewHistory={onViewHistory}
       />
     </LiveKitRoom>
   );
@@ -150,13 +118,13 @@ function CallContents({
   ended,
   onEnded,
   onNewCall,
-  onViewAppointments,
+  onViewHistory,
 }: {
   call: CallToken;
   ended: boolean;
   onEnded: () => void;
   onNewCall: () => void;
-  onViewAppointments: () => void;
+  onViewHistory: () => void;
 }) {
   const [recording, setRecording] = useState(false);
   return (
@@ -172,7 +140,7 @@ function CallContents({
         setRecording={setRecording}
         onEnded={onEnded}
         onNewCall={onNewCall}
-        onViewAppointments={onViewAppointments}
+        onViewHistory={onViewHistory}
       />
     </>
   );
@@ -185,7 +153,7 @@ function CallPanel({
   setRecording,
   onEnded,
   onNewCall,
-  onViewAppointments,
+  onViewHistory,
 }: {
   call: CallToken;
   ended: boolean;
@@ -193,7 +161,7 @@ function CallPanel({
   setRecording: (value: boolean) => void;
   onEnded: () => void;
   onNewCall: () => void;
-  onViewAppointments: () => void;
+  onViewHistory: () => void;
 }) {
   const room = useRoomContext();
   const connectionState = useConnectionState();
@@ -782,48 +750,15 @@ function CallPanel({
               }
             />
           ) : (
-            lines.map((line) => {
-              const meta = ROLE[line.role];
-              const Icon = meta.icon;
-              return (
-                <div key={line.id} className="flex gap-3">
-                  <div
-                    className={cn(
-                      'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-raised',
-                      meta.color,
-                    )}
-                  >
-                    <Icon className="size-3.5" aria-hidden />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline gap-2">
-                      <span className={cn('text-xs font-medium', meta.color)}>
-                        {meta.label}
-                      </span>
-                      <time className="font-mono text-[10px] text-faint">
-                        {clock(line.at)}
-                      </time>
-                    </div>
-                    <div
-                      className={cn(
-                        'mt-1 rounded-control border-l-2 py-1.5 pl-3 pr-2',
-                        meta.border,
-                        meta.bg,
-                      )}
-                    >
-                      <p className="text-sm leading-relaxed text-text">
-                        {line.english || line.original}
-                      </p>
-                      {line.english && line.english !== line.original && (
-                        <p className="mt-1 text-[13px] italic leading-relaxed text-muted">
-                          {line.original}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })
+            lines.map((line) => (
+              <TranscriptLineView
+                key={line.id}
+                role={line.role}
+                original={line.original}
+                english={line.english}
+                at={line.at}
+              />
+            ))
           )}
         </div>
 
@@ -982,9 +917,9 @@ function CallPanel({
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Button variant="secondary" onClick={onViewAppointments}>
-                <CalendarDays className="size-4" aria-hidden />
-                View appointments
+              <Button variant="secondary" onClick={onViewHistory}>
+                <History className="size-4" aria-hidden />
+                View history
               </Button>
               <Button variant="primary" onClick={onNewCall}>
                 <Plus className="size-4" aria-hidden />
@@ -993,8 +928,7 @@ function CallPanel({
             </div>
           </div>
           <p className="mt-3 text-[11px] text-faint">
-            The transcript is kept in memory only. Starting another call or reloading the
-            page clears it.
+            The full transcript is saved to History for later.
           </p>
         </div>
       )}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarDays,
+  History as HistoryIcon,
   PhoneIncoming,
   PhoneOutgoing,
   Radio,
@@ -17,10 +18,11 @@ import { EmptyState } from './components/ui/EmptyState';
 import { Card } from './components/ui/Card';
 import type { CallToken } from './lib/types';
 import { Appointments } from './views/Appointments';
+import { History } from './views/History';
 import { LiveCall } from './views/LiveCall';
 import { NewCall } from './views/NewCall';
 
-type Tab = 'new' | 'call' | 'appointments';
+type Tab = 'new' | 'call' | 'history' | 'appointments';
 
 function formatElapsed(seconds: number) {
   const safe = Math.max(0, seconds);
@@ -101,6 +103,11 @@ export default function App() {
         ) : undefined,
       },
       {
+        value: 'history',
+        label: 'History',
+        icon: HistoryIcon,
+      },
+      {
         value: 'appointments',
         label: 'Appointments',
         icon: CalendarDays,
@@ -177,7 +184,7 @@ export default function App() {
                   ended={ended}
                   onEnded={() => callEnded(call.call_id)}
                   onNewCall={() => setTab('new')}
-                  onViewAppointments={() => setTab('appointments')}
+                  onViewHistory={() => setTab('history')}
                 />
               </div>
             )}
@@ -201,6 +208,8 @@ export default function App() {
                 />
               </Card>
             )}
+
+            {tab === 'history' && <History onStartCall={() => setTab('new')} />}
 
             {tab === 'appointments' && <Appointments onStartCall={() => setTab('new')} />}
 

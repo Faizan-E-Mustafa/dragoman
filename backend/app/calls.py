@@ -8,7 +8,7 @@ import uuid
 from fastapi import APIRouter, HTTPException
 
 from . import db
-from .config import CALLEE_MODE, LIVEKIT_URL, PROFILE
+from .config import CALLEE_MODE, CALL_RETENTION_DAYS, LIVEKIT_URL, PROFILE
 from .models import CallCreate, CallTokenOut
 from .tokens import operator_token
 
@@ -17,7 +17,12 @@ router = APIRouter(prefix="/api")
 
 @router.get("/health")
 def health() -> dict:
-    return {"ok": True, "profile": PROFILE, "callee_mode": CALLEE_MODE}
+    return {
+        "ok": True,
+        "profile": PROFILE,
+        "callee_mode": CALLEE_MODE,
+        "call_retention_days": CALL_RETENTION_DAYS,
+    }
 
 
 @router.post("/calls", response_model=CallTokenOut)
@@ -26,6 +31,7 @@ def create_call(body: CallCreate) -> CallTokenOut:
     call_id = uuid.uuid4().hex[:12]
     room = f"dragoman-{call_id}"
 
+    db.purge_expired_calls(CALL_RETENTION_DAYS)
     db.create_call(
         {
             "id": call_id,
@@ -52,6 +58,7 @@ def create_call(body: CallCreate) -> CallTokenOut:
         # with the SIP participant's identity once the call is dialled.
         call_metadata={
             **body.model_dump(),
+            "call_id": call_id,
             "callee_identity": (
                 f"operator-{call_id}" if CALLEE_MODE == "local" else ""
             ),
@@ -71,7 +78,17 @@ def create_call(body: CallCreate) -> CallTokenOut:
 
 @router.get("/calls")
 def get_calls() -> list[dict]:
+    db.purge_expired_calls(CALL_RETENTION_DAYS)
     return db.list_calls()
+
+
+@router.get("/calls/{call_id}")
+def get_call(call_id: str) -> dict:
+    db.purge_expired_calls(CALL_RETENTION_DAYS)
+    call = db.get_call(call_id)
+    if call is None:
+        raise HTTPException(status_code=404, detail="call not found")
+    return {"call": call, "lines": db.get_transcript(call_id)}
 
 
 @router.post("/calls/{call_id}/end")
