@@ -25,7 +25,7 @@ dist/
 *.sqlite3
 
 # Demo build intermediates (the committed assets are .opus and .json)
-.deploy-demo/
+demo-dist/
 frontend/public/demo/*.wav
 
 # Locally installed livekit-server binary

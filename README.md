@@ -10,7 +10,7 @@ corrections mid-call.
 
 [![Watch the recorded Dragoman call](video/dragoman-thumbnail.png)](https://github.com/Faizan-E-Mustafa/dragoman/raw/main/video/dragoman-linkedin-v2.mp4)
 
-**▶ Watch the recorded call:** [16:9 video](https://github.com/Faizan-E-Mustafa/dragoman/raw/main/video/dragoman-linkedin-v2.mp4) · [9:16 video](https://github.com/Faizan-E-Mustafa/dragoman/raw/main/video/dragoman-telephony-9x16.mp4) · [interactive player](https://faizan-e-mustafa.github.io/dragoman/)
+**▶ Watch the recorded call:** [16:9 video](https://github.com/Faizan-E-Mustafa/dragoman/raw/main/video/dragoman-linkedin-v2.mp4) · [9:16 video](https://github.com/Faizan-E-Mustafa/dragoman/raw/main/video/dragoman-telephony-9x16.mp4)
 
 ## Status
 
@@ -18,8 +18,8 @@ Working today: the **local browser dashboard**, which is the preferred way to
 use Dragoman, plus a terminal **console mode** for quick pipeline checks. Both
 run on either LiveKit Cloud + LiveKit Inference or self-hosted LiveKit + Deepgram
 + OpenRouter. Calls run in local test mode, where your microphone plays the
-receptionist. A **recorded demo** is available at the [public player](https://faizan-e-mustafa.github.io/dragoman/)
-or from *New call → Watch the recorded call*; it shows the full flow without
+receptionist. A **recorded demo** is available from *New call → Watch the
+recorded call*; the video is at the top. It shows the full flow without
 telephony.
 
 Still open:
@@ -217,6 +217,23 @@ python3 scripts/video/build_demo_assets.py
 
 The script needs `video/out/`, `video/audio/` and the demo call in `dragoman.db`;
 the committed files are what ships.
+
+### Deploy the standalone demo
+
+The player is static: no backend, microphone, keys or GitHub. Build a folder you
+can upload to any host:
+
+```bash
+./scripts/build-demo.sh
+```
+
+`demo-dist/` contains `index.html`, `assets/`, `demo/` and `favicon.svg`.
+Upload it as the site root, or copy it into a demo path on an existing site
+(Netlify, Vercel, Cloudflare Pages, S3, nginx). For a subpath, set the base:
+
+```bash
+VITE_BASE=/demo/ ./scripts/build-demo.sh
+```
 
 1. **Settings** — save your name, timezone and the two languages once. They are
    reused for every call; the New call form never asks for them again.
