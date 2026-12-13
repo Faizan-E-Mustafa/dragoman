@@ -1,0 +1,111 @@
+1
+00:00:00,200 --> 00:00:03,800
+NARRATOR
+You need to book a dentist in Berlin, and you don't speak German.
+
+2
+00:00:04,100 --> 00:00:11,200
+NARRATOR
+So Dragoman makes the call for you. Any business. The brief is simply what you want, in English.
+
+3
+00:00:11,500 --> 00:00:17,000
+NARRATOR
+The call happens in the background. You watch the English transcript, and steer.
+
+4
+00:00:17,300 --> 00:00:22,600
+NARRATOR
+The agent runs the call on its own. You hear it in English and can step in when needed.
+
+5
+00:00:23,350 --> 00:00:29,250
+AGENT · GERMAN
+Good day. I'm an AI assistant
+calling on behalf of Mustafa.
+
+6
+00:00:29,400 --> 00:00:35,400
+AGENT · GERMAN
+He'd like a dental cleaning next week,
+preferably in the morning.
+
+7
+00:00:35,600 --> 00:00:37,650
+AGENT · GERMAN
+Do you have any availability?
+
+8
+00:00:38,250 --> 00:00:41,100
+RECEPTIONIST · GERMAN
+Dr. Weber's dental office, good morning.
+
+9
+00:00:41,200 --> 00:00:45,800
+RECEPTIONIST · GERMAN
+Yes, I have an opening:
+Monday the 21st, at 9:15.
+
+10
+00:00:46,650 --> 00:00:48,100
+AGENT · GERMAN
+That works very well.
+
+11
+00:00:48,400 --> 00:00:54,700
+AGENT · GERMAN
+Monday, 21 December at 9:15
+is perfect for Mustafa.
+
+12
+00:00:54,700 --> 00:00:56,600
+AGENT · GERMAN
+Can we book that appointment?
+
+13
+00:00:57,000 --> 00:01:00,800
+YOU · ENGLISH
+Before you confirm, ask whether
+the cleaning includes a check-up.
+(Only the agent hears this.)
+
+14
+00:01:01,500 --> 00:01:03,150
+AGENT · GERMAN
+That sounds good, thank you.
+
+15
+00:01:03,450 --> 00:01:06,800
+AGENT · GERMAN
+Does the dental cleaning also
+include a check-up?
+
+16
+00:01:07,300 --> 00:01:09,750
+RECEPTIONIST · GERMAN
+Yes, the check-up is included
+in the price.
+
+17
+00:01:09,800 --> 00:01:13,600
+RECEPTIONIST · GERMAN
+Monday at 9:15 works —
+please book it.
+
+18
+00:01:13,950 --> 00:01:17,100
+AGENT · GERMAN
+Thank you for the confirmation.
+Goodbye.
+
+19
+00:01:17,400 --> 00:01:20,800
+NARRATOR
+It confirms the time,
+and saves the booking to your dashboard.
+
+20
+00:01:21,400 --> 00:01:25,100
+NARRATOR
+Dragoman. You write English. It speaks German.
+
