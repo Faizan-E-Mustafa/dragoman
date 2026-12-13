@@ -134,6 +134,16 @@ def test_detail_route_returns_call_and_lines(store):
     assert [row["id"] for row in result["appointments"]] == ["appt"]
 
 
+def test_transcript_is_saved_without_an_appointment(store):
+    _create(store, "call", _iso(days_ago=1))
+    _add_line(store, "line", "call", _iso(days_ago=1))
+
+    result = calls.get_call("call")
+
+    assert [line["id"] for line in result["lines"]] == ["line"]
+    assert result["appointments"] == []
+
+
 def test_detail_route_does_not_mix_appointments_between_calls(store):
     _create(store, "a", _iso(days_ago=1))
     _create(store, "b", _iso(days_ago=1))
