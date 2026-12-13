@@ -111,8 +111,8 @@ export function NewCall({
         <div>
           <h1 className="text-xl font-semibold tracking-[-0.02em] text-text">New call</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">
-            Write the task in your language. The agent delivers it on the call in its
-            language and speaks natively.
+            Write what you want in {operatorLabel}. The agent makes the call in{' '}
+            {targetLabel}.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -122,7 +122,7 @@ export function NewCall({
           </Button>
           <div className="flex items-center gap-2 rounded-full border border-border bg-raised px-3 py-1 text-xs text-muted">
             <Sparkles className="size-3.5 text-accent" aria-hidden />
-            Brief → native call → transcript
+            What you want → call → transcript
           </div>
         </div>
       </div>
@@ -157,8 +157,8 @@ export function NewCall({
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
         <Card>
           <CardHeader
-            title="Brief"
-            description="What should the agent accomplish? Goals, preferences and constraints — not your name or the phone number."
+            title="What you want"
+            description="Tell the agent what you need. Goals, preferences and constraints — not your name or the phone number."
             actions={
               <Button
                 variant="ghost"

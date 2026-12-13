@@ -93,7 +93,7 @@ const background = shell16(`
       <div class="node callee"><div class="k" style="color:#3ecf8e">RECEPTIONIST · GERMAN</div><div class="v">The business, on the phone</div></div>
     </div>
     <div class="under">English transcript · live &nbsp;·&nbsp; spoken instruction ↑</div>
-    <div class="node you"><div class="k" style="color:#e5b567">YOU · WATCH AND STEER</div><div class="v">Type or hold to speak — in English</div></div>
+    <div class="node you"><div class="k" style="color:#e5b567">YOU · WATCH AND STEER</div><div class="v">Type or hold to speak — in English</div><div style="font-size:14px; color:#7a8398; margin-top:6px">Only the agent hears you.</div></div>
   </div>
   <div class="foot"><span>Demo · local test mode</span><span class="mono">dragoman</span></div>
 `);
@@ -112,7 +112,7 @@ const vertHook = shell9(`
     <div class="eyebrow">AI calls on your behalf</div>
     <h1 style="margin-top:20px">You don't<br>speak German.</h1>
     <h1 class="accent" style="margin-top:8px">The call still<br>happens.</h1>
-    <p class="lede" style="margin-top:36px">Dragoman phones any business for you, in German, and translates every word live.</p>
+    <p class="lede" style="margin-top:36px">Dragoman makes the call for you, in German, and translates every word live.</p>
   </div>
   <div style="margin-top:auto">
     <div class="chip"><span class="dot" style="background:#3ecf8e"></span>Demo · local test mode</div>
@@ -140,6 +140,7 @@ const vertIntro = shell9(`
       <div class="node" style="border:1px solid rgba(229,181,103,.35); background:#12151c; border-radius:14px; padding:20px 22px">
         <div style="font-size:12px; letter-spacing:.15em; font-weight:700; color:#e5b567">YOU · WATCH AND STEER</div>
         <div style="font-size:18px; color:#8b93a7; margin-top:4px">Type or hold to speak — in English</div>
+        <div style="font-size:15px; color:#7a8398; margin-top:6px">Only the agent hears you.</div>
       </div>
     </div>
   </div>
@@ -151,7 +152,7 @@ const vertBooked = shell9(`
   <div style="flex:1; display:flex; flex-direction:column; justify-content:center">
     <div class="chip" style="align-self:flex-start; border-color:rgba(62,207,142,.45); color:#3ecf8e"><span class="dot" style="background:#3ecf8e"></span>Booked</div>
     <h1 style="margin-top:30px">Mon 21 Dec<br><span class="accent">09:15</span></h1>
-    <p class="lede" style="margin-top:30px">Teeth cleaning · 60 min<br>Zahnarztpraxis Dr. Weber</p>
+    <p class="lede" style="margin-top:30px">Teeth cleaning + check-up · 60 min<br>Zahnarztpraxis Dr. Weber</p>
     <p class="lede" style="margin-top:18px; font-size:20px">Recorded from the call, saved to the dashboard.</p>
   </div>
   <div class="foot" style="margin-top:auto"><span>Demo · local test mode</span><span class="mono">dragoman</span></div>
@@ -164,7 +165,7 @@ const vertEnd = shell9(`
     <h1 style="margin-top:20px">You write<br>English.</h1>
     <h1 class="accent" style="margin-top:8px">It speaks<br>German.</h1>
     <p class="lede" style="margin-top:36px">Tell it what you need. Watch the transcript. Steer by voice.</p>
-    <p class="lede" style="margin-top:12px; font-size:22px; color:#7a8398">Any business. This demo: a dentist in Berlin.</p>
+    <p class="lede" style="margin-top:12px; font-size:22px; color:#7a8398">This demo is a dental practice. The same call works for a salon, a plumber, a hotel.</p>
   </div>
   <div style="margin-top:auto">
     <div class="mono" style="font-size:22px">github.com/Faizan-E-Mustafa/dragoman</div>
@@ -253,7 +254,7 @@ const squareBooked = shellSq(`
   <div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:flex-start">
     <div class="chip" style="align-self:flex-start; border-color:rgba(62,207,142,.45); color:#3ecf8e"><span class="dot" style="background:#3ecf8e"></span>Booked</div>
     <h1 style="margin-top:22px; font-size:80px">Mon 21 Dec<br><span class="accent">09:15</span></h1>
-    <p class="lede" style="margin-top:22px">Teeth cleaning · 60 min<br>Zahnarztpraxis Dr. Weber</p>
+    <p class="lede" style="margin-top:22px">Teeth cleaning + check-up · 60 min<br>Zahnarztpraxis Dr. Weber</p>
     <p class="lede" style="margin-top:14px; font-size:18px">Recorded from the call, saved to the dashboard.</p>
   </div>
   <div class="foot"><span>Demo · scripted receptionist · local test mode</span><span class="mono">dragoman</span></div>
@@ -265,17 +266,17 @@ const briefText = "Call a dental practice in Berlin and book a teeth-cleaning ap
 const brief16 = shell16(`
   <div style="display:flex; gap:56px; align-items:center">
     <div style="flex:1">
-      <div class="eyebrow">The brief · in English</div>
+      <div class="eyebrow">What you want · in English</div>
       <h1 style="font-size:76px; margin-top:16px">This is all<br>the agent needs.</h1>
-      <p class="lede" style="margin-top:22px">A brief is the instruction you give the agent. Write it in plain English.</p>
+      <p class="lede" style="margin-top:22px">Tell the agent what you need, in plain English.</p>
     </div>
     <div style="flex:1; border:1px solid #2f3745; background:#12151c; border-radius:16px; padding:30px 34px">
-      <div style="font-size:12px; letter-spacing:.16em; color:#7a8398; font-weight:600">BRIEF</div>
+      <div style="font-size:12px; letter-spacing:.16em; color:#7a8398; font-weight:600">INSTRUCTION</div>
       <div style="font-size:29px; line-height:1.42; margin-top:12px">${briefText}</div>
       <div style="height:1px; background:#262b36; margin:22px 0"></div>
       <div style="font-size:17px; color:#8b93a7">Calling <span style="color:#e8ebf2">Zahnarztpraxis Dr. Weber</span></div>
       <div style="font-size:15px; color:#8b93a7; margin-top:6px">German call · English transcript</div>
-      <div style="font-size:14px; color:#7a8398; margin-top:12px">Example: a dentist in Berlin · any business works</div>
+      <div style="font-size:14px; color:#7a8398; margin-top:12px">Example: a dentist appointment in Berlin. Salons, plumbers, hotels — same call.</div>
       <div style="margin-top:18px"><span class="chip" style="border-color:rgba(91,140,255,.45); color:#cfe0ff">Start call →</span></div>
     </div>
   </div>
@@ -285,61 +286,27 @@ const brief16 = shell16(`
 const brief9 = shell9(`
   <div class="brand">${mark}<div><div class="name">Dragoman</div><div class="sub">Operator console</div></div></div>
   <div style="flex:1; display:flex; flex-direction:column; justify-content:center">
-    <div class="eyebrow">The brief · in English</div>
+    <div class="eyebrow">What you want · in English</div>
     <h1 style="font-size:64px; margin-top:14px">This is all<br>the agent needs.</h1>
-    <p class="lede" style="margin-top:20px; font-size:24px">A brief is the instruction you give the agent. Write it in plain English.</p>
+    <p class="lede" style="margin-top:20px; font-size:24px">Tell the agent what you need, in plain English.</p>
     <div style="margin-top:28px; border:1px solid #2f3745; background:#12151c; border-radius:16px; padding:26px 28px">
-      <div style="font-size:11px; letter-spacing:.16em; color:#7a8398; font-weight:600">BRIEF</div>
+      <div style="font-size:11px; letter-spacing:.16em; color:#7a8398; font-weight:600">INSTRUCTION</div>
       <div style="font-size:30px; line-height:1.45; margin-top:12px">${briefText}</div>
       <div style="height:1px; background:#262b36; margin:22px 0"></div>
       <div style="font-size:18px; color:#8b93a7">Calling <span style="color:#e8ebf2">Zahnarztpraxis Dr. Weber</span></div>
       <div style="font-size:16px; color:#8b93a7; margin-top:6px">German call · English transcript</div>
-      <div style="font-size:15px; color:#7a8398; margin-top:12px">Example: a dentist in Berlin · any business works</div>
+      <div style="font-size:15px; color:#7a8398; margin-top:12px">Example: a dentist appointment in Berlin. Salons, plumbers, hotels — same call.</div>
       <div style="margin-top:18px"><span class="chip" style="border-color:rgba(91,140,255,.45); color:#cfe0ff">Start call →</span></div>
     </div>
   </div>
   <div class="foot"><span>Demo · local test mode</span><span class="mono">dragoman</span></div>
 `);
 
-const steerCopy = `
-  <div class="eyebrow">Autonomous · you in control</div>
-  <h1 style="font-size:62px; margin-top:14px">The agent runs the call on its own.<br><span class="accent">You can still take over.</span></h1>
-  <p class="lede" style="margin-top:22px">Hold to speak, in English. The agent says it in German.</p>
-  <p class="lede" style="margin-top:14px; font-size:22px">Step in if it is about to agree to the wrong thing, or you need one more question.</p>
-`;
-
-const steerDiagram = `
-  <div style="border:1px solid #2f3745; background:#12151c; border-radius:16px; padding:26px 28px">
-    <div class="chip" style="border-color:rgba(229,181,103,.4); color:#f2dfc0"><span class="dot" style="background:#e5b567"></span>YOU · ENGLISH</div>
-    <div style="font-size:13px; letter-spacing:.12em; color:#7a8398; margin:14px 0 10px">CONTROL · MID-CALL</div>
-    <div style="font-size:20px; color:#e8ebf2">Hold to speak</div>
-    <div style="font-size:13px; color:#7a8398; margin-top:4px">Only the agent hears you.</div>
-    <div style="height:1px; background:#262b36; margin:20px 0"></div>
-    <div class="chip" style="border-color:rgba(91,140,255,.4); color:#cfe0ff"><span class="dot" style="background:#7ba3ff"></span>AGENT · GERMAN</div>
-    <div style="font-size:13px; letter-spacing:.12em; color:#7a8398; margin-top:14px">RUNS THE CALL</div>
-  </div>
-`;
-
-const steer16 = shell16(`
-  <div style="display:flex; gap:56px; align-items:center">
-    <div style="flex:1">${steerCopy}</div>
-    <div style="flex:0 0 460px">${steerDiagram}</div>
-  </div>
-  <div class="foot"><span>Demo · local test mode</span><span class="mono">dragoman</span></div>
-`);
-
-const steer9 = shell9(`
-  <div class="brand">${mark}<div><div class="name">Dragoman</div><div class="sub">Operator console</div></div></div>
-  <div style="flex:1; display:flex; flex-direction:column; justify-content:center">${steerCopy}${steerDiagram.replace('padding:26px 28px', 'padding:22px 24px')}</div>
-  <div class="foot"><span>Demo · local test mode</span><span class="mono">dragoman</span></div>
-`);
-
-
 const hook16 = shell16(`
   <div>
     <div class="eyebrow">AI calls on your behalf</div>
     <h1 style="font-size:86px; margin-top:16px">You don't speak German.<br><span class="accent">The call still happens.</span></h1>
-    <p class="lede" style="margin-top:24px">Dragoman phones any business for you, in German, and translates every word live.</p>
+    <p class="lede" style="margin-top:24px">Dragoman makes the call for you, in German, and translates every word live.</p>
   </div>
   <div class="foot"><span>Demo · local test mode</span><span>German call · English transcript</span></div>
 `);
@@ -348,7 +315,7 @@ const booked16 = shell16(`
   <div>
     <div class="chip" style="border-color:rgba(62,207,142,.45); color:#3ecf8e"><span class="dot" style="background:#3ecf8e"></span>Booked</div>
     <h1 style="font-size:96px; margin-top:26px">Mon 21 Dec <span class="accent">09:15</span></h1>
-    <p class="lede" style="margin-top:26px">Teeth cleaning · 60 min · Zahnarztpraxis Dr. Weber</p>
+    <p class="lede" style="margin-top:26px">Teeth cleaning + check-up · 60 min · Zahnarztpraxis Dr. Weber</p>
     <p class="lede" style="margin-top:14px; font-size:20px">Recorded from the call, saved to the dashboard.</p>
   </div>
   <div class="foot"><span>Demo · local test mode</span><span class="mono">dragoman</span></div>
@@ -359,7 +326,7 @@ const end16 = shell16(`
     <div class="eyebrow">AI calls on your behalf</div>
     <h1 style="font-size:86px; margin-top:16px">You write English.<br><span class="accent">It speaks German.</span></h1>
     <p class="lede" style="margin-top:24px">Tell it what you need. Watch the transcript. Steer by voice.</p>
-    <p class="lede" style="margin-top:12px; font-size:18px; color:#7a8398">Any business. This demo: a dentist in Berlin.</p>
+    <p class="lede" style="margin-top:12px; font-size:18px; color:#7a8398">This demo is a dental practice. The same call works for a salon, a plumber, a hotel.</p>
   </div>
   <div class="foot"><span class="mono">github.com/Faizan-E-Mustafa/dragoman</span><span class="chip" style="border-color:rgba(62,207,142,.4)"><span class="dot" style="background:#3ecf8e"></span>Open source · LiveKit + Deepgram</span></div>
 `);
@@ -401,8 +368,6 @@ for (const [name, html, w, h] of [
   ['booked-square', squareBooked, 1080, 1080],
   ['brief-16x9', brief16, 1920, 1080],
   ['brief-9x16', brief9, 1080, 1920],
-  ['steer-16x9', steer16, 1920, 1080],
-  ['steer-9x16', steer9, 1080, 1920],
   ['hook-16x9', hook16, 1920, 1080],
   ['booked-16x9', booked16, 1920, 1080],
   ['end-16x9', end16, 1920, 1080],

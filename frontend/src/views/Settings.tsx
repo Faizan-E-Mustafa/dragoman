@@ -108,7 +108,7 @@ export function Settings() {
       <div>
         <h1 className="text-xl font-semibold tracking-[-0.02em] text-text">Settings</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted">
-          Saved once and reused for every call. The brief is written per call; these
+          Saved once and reused for every call. The task is written per call; these
           details are not.
         </p>
       </div>

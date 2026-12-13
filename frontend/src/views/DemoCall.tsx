@@ -91,7 +91,7 @@ function RecapItem({ children }: { children: ReactNode }) {
 }
 
 /**
- * A recorded call replayed in the real Live panel: the brief, the German audio,
+ * A recorded call replayed in the real Live panel: the request, the German audio,
  * the English turns, the steering beat and the resulting booking. No
  * microphone, LiveKit or backend call is involved.
  */
@@ -376,7 +376,7 @@ export function DemoCall({
                     A one-minute walkthrough
                   </p>
                   <h2 className="mt-1 text-xl font-semibold tracking-[-0.02em] text-text sm:text-2xl">
-                    A real call, from brief to booking
+                    A real call, from request to booking
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-muted">
                     You write English. The agent calls the business in German. You read every
@@ -387,7 +387,7 @@ export function DemoCall({
                 <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start">
                   <div className="rounded-card border border-border bg-bg/40 p-4">
                     <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-faint">
-                      The brief
+                      What you want
                     </div>
                     <p className="mt-2 text-sm leading-relaxed text-text">{data.brief}</p>
                     <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -396,14 +396,14 @@ export function DemoCall({
                       <Badge tone="neutral">English transcript</Badge>
                     </div>
                     <p className="mt-4 text-xs leading-relaxed text-faint">
-                      This is the instruction you give the agent. It works for any business,
-                      not just a dentist.
+                      This is the instruction you give the agent. The dentist is the example; the
+                      same call works for a salon, a plumber or a hotel.
                     </p>
                   </div>
 
                   <div className="space-y-4">
-                    <Feature icon={Languages} title="Any business">
-                      The dentist is the example. The same flow works for a salon, a plumber
+                    <Feature icon={Languages} title="Other businesses">
+                      The dentist is the example. The same call works for a salon, a plumber
                       or a hotel.
                     </Feature>
                     <Feature icon={MessageSquareText} title="Live English transcript">
@@ -581,7 +581,7 @@ export function DemoCall({
                       </div>
 
                       <ul className="grid gap-1.5 text-xs text-muted sm:grid-cols-2">
-                        <RecapItem>Wrote the brief in English</RecapItem>
+                        <RecapItem>Wrote what you wanted in English</RecapItem>
                         <RecapItem>
                           The agent called in German and disclosed it is an AI
                         </RecapItem>

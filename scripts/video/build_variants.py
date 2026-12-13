@@ -363,25 +363,22 @@ def build_widescreen() -> None:
     hook = OUT / "v2-hook.mp4"
     brief = OUT / "v2-brief.mp4"
     bg = OUT / "v2-bg.mp4"
-    steer = OUT / "v2-steer.mp4"
     booked = OUT / "v2-booked.mp4"
     end = OUT / "v2-end.mp4"
-    card_clip(CARDS / "hook-16x9.png", "n1", 4.0, hook, (1920, 1080), fade_in=0.4)
-    card_clip(CARDS / "brief-16x9.png", "n2", 7.4, brief, (1920, 1080))
-    card_clip(CARDS / "background.png", "n7", 5.8, bg, (1920, 1080))
-    card_clip(CARDS / "steer-16x9.png", "n9", 6.0, steer, (1920, 1080))
+    card_clip(CARDS / "hook-16x9.png", "n1", 4.9, hook, (1920, 1080), fade_in=0.4)
+    card_clip(CARDS / "brief-16x9.png", "n2", 5.8, brief, (1920, 1080))
+    card_clip(CARDS / "background.png", "n7", 7.2, bg, (1920, 1080))
     card_clip(CARDS / "booked-16x9.png", "n5", 4.0, booked, (1920, 1080))
     card_clip(CARDS / "end-16x9.png", "n6", 4.2, end, (1920, 1080), fade_out=True)
 
     final = ROOT / "video" / "dragoman-linkedin-v2.mp4"
-    concat([hook, brief, bg, steer, call_final, booked, end], final)
+    concat([hook, brief, bg, call_final, booked, end], final)
 
-    offset = 4.0 + 7.4 + 5.8 + 6.0
+    offset = 4.9 + 5.8 + 7.2
     events = [
-        (0.2, 3.8, "NARRATOR", "You need to book a dentist in Berlin, and you don't speak German."),
-        (4.1, 11.2, "NARRATOR", "So Dragoman makes the call for you. Any business. The brief is simply what you want, in English."),
-        (11.5, 17.0, "NARRATOR", "The call happens in the background. You watch the English transcript, and steer."),
-        (17.3, 22.6, "NARRATOR", "The agent runs the call on its own. You hear it in English and can step in when needed."),
+        (0.2, 4.6, "NARRATOR", "You need to book a dentist appointment in Berlin, and you don't speak German."),
+        (5.0, 10.4, "NARRATOR", "So you tell Dragoman what you want, in English. It makes the call in German."),
+        (10.8, 17.7, "NARRATOR", "The call happens in the background. You read it in English, and can step in — only the agent hears you."),
         *[(s + offset, e + offset, sp, t) for s, e, sp, t in C3],
         (offset + total + 0.2, offset + total + 3.60, "NARRATOR",
          "It confirms the time,\\Nand saves the booking to your dashboard."),
@@ -439,25 +436,22 @@ def build_vertical() -> None:
     hook = OUT / "v3-hook.mp4"
     brief = OUT / "v3-brief.mp4"
     intro = OUT / "v3-intro.mp4"
-    steer = OUT / "v3-steer.mp4"
     booked = OUT / "v3-booked.mp4"
     end = OUT / "v3-end.mp4"
-    card_clip(CARDS / "hook-9x16.png", "n1", 4.0, hook, (1080, 1920), fade_in=0.4)
-    card_clip(CARDS / "brief-9x16.png", "n2", 7.4, brief, (1080, 1920))
-    card_clip(CARDS / "intro-9x16.png", "n7", 5.8, intro, (1080, 1920))
-    card_clip(CARDS / "steer-9x16.png", "n9", 6.0, steer, (1080, 1920))
+    card_clip(CARDS / "hook-9x16.png", "n1", 4.9, hook, (1080, 1920), fade_in=0.4)
+    card_clip(CARDS / "brief-9x16.png", "n2", 5.8, brief, (1080, 1920))
+    card_clip(CARDS / "intro-9x16.png", "n7", 7.2, intro, (1080, 1920))
     card_clip(CARDS / "booked-9x16.png", "n5", 4.0, booked, (1080, 1920))
     card_clip(CARDS / "end-9x16.png", "n6", 4.2, end, (1080, 1920), fade_out=True)
 
     final = ROOT / "video" / "dragoman-telephony-9x16.mp4"
-    concat([hook, brief, intro, steer, call_final, booked, end], final)
+    concat([hook, brief, intro, call_final, booked, end], final)
 
-    offset = 4.0 + 7.4 + 5.8 + 6.0
+    offset = 4.9 + 5.8 + 7.2
     events = [
-        (0.2, 3.8, "NARRATOR", "You need to book a dentist in Berlin, and you don't speak German."),
-        (4.1, 11.2, "NARRATOR", "So Dragoman makes the call for you. Any business. The brief is simply what you want, in English."),
-        (11.5, 17.0, "NARRATOR", "The call happens in the background. You watch the English transcript, and steer."),
-        (17.3, 22.6, "NARRATOR", "The agent runs the call on its own. You hear it in English and can step in when needed."),
+        (0.2, 4.6, "NARRATOR", "You need to book a dentist appointment in Berlin, and you don't speak German."),
+        (5.0, 10.4, "NARRATOR", "So you tell Dragoman what you want, in English. It makes the call in German."),
+        (10.8, 17.7, "NARRATOR", "The call happens in the background. You read it in English, and can step in — only the agent hears you."),
         *[(s + offset, e + offset, sp, t) for s, e, sp, t in C3],
         (offset + total + 0.2, offset + total + 3.60, "NARRATOR",
          "It confirms the time,\\Nand saves the booking to your dashboard."),

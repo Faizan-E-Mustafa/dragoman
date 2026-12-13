@@ -1,13 +1,12 @@
 {
   "narration": [
-    { "id": "n1", "text": "You need to book a dentist in Berlin, and you don't speak German." },
-    { "id": "n2", "text": "So Dragoman makes the call for you. Any business. The brief is simply what you want, in English." },
+    { "id": "n1", "text": "You need to book a dentist appointment in Berlin, and you don't speak German." },
+    { "id": "n2", "text": "So you tell Dragoman what you want, in English. It makes the call in German." },
     { "id": "n3", "text": "It introduces itself as your AI caller, and asks for availability. In German." },
     { "id": "n4", "text": "You watch the English transcript live, and steer the call by voice." },
     { "id": "n5", "text": "It confirms the time, and saves the booking to your dashboard." },
     { "id": "n6", "text": "Dragoman. You write English. It speaks German." },
-    { "id": "n7", "text": "The call happens in the background. You watch the English transcript, and steer." },
-    { "id": "n9", "text": "The agent runs the call on its own. You hear it in English, and can step in when needed." }
+    { "id": "n7", "text": "The call happens in the background. You read it in English, and can step in — only the agent hears you." }
   ],
   "callee": [
     { "id": "c1", "text": "Zahnarztpraxis Dr. Weber, guten Tag. Ja, da hätte ich noch etwas frei: Montag, den einundzwanzigsten, um Viertel nach neun." },

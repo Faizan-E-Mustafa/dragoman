@@ -10,6 +10,7 @@ Voices:
 
 from __future__ import annotations
 
+import argparse
 import json
 import subprocess
 import sys
@@ -39,11 +40,28 @@ def duration(path: Path) -> float:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Render video/script.json to speech.")
+    parser.add_argument(
+        "--only",
+        default="",
+        help="comma-separated clip ids to regenerate; other manifest entries stay",
+    )
+    args = parser.parse_args()
+    only = {part.strip() for part in args.only.split(",") if part.strip()}
+
     script = json.loads(SCRIPT.read_text())
     manifest: dict[str, dict] = {}
+    if only:
+        path = AUDIO / "manifest.json"
+        if path.exists():
+            manifest = json.loads(path.read_text())
+    seen: set[str] = set()
     for section, items in script.items():
         voice = VOICE[section]
         for item in items:
+            if only and item["id"] not in only:
+                continue
+            seen.add(item["id"])
             out = AUDIO / f"{item['id']}.wav"
             synthesize(item["text"], voice, out, encoding="linear16",
                        sample_rate=48000)
@@ -54,6 +72,8 @@ def main() -> None:
                 "duration": duration(out),
             }
             print(f"{item['id']:4} {manifest[item['id']]['duration']:6.2f}s  {item['text'][:60]}")
+    if only and only - seen:
+        raise SystemExit(f"unknown clip ids: {', '.join(sorted(only - seen))}")
     (AUDIO / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False))
     total = sum(v["duration"] for v in manifest.values())
     print(f"\n{len(manifest)} clips, {total:.1f}s of speech -> {AUDIO / 'manifest.json'}")

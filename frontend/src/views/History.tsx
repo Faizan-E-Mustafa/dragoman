@@ -369,7 +369,7 @@ export function History({
               <>
                 <div className="rounded-control border border-border bg-raised/50 px-3.5 py-3">
                   <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-faint">
-                    Brief
+                    What you asked for
                   </div>
                   <p className="mt-1 text-[13px] leading-relaxed text-muted">
                     {detail.call.brief}

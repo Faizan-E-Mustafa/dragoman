@@ -2,7 +2,7 @@
 
 An AI voice agent that places a phone call **in a language you didn't write in**.
 
-You write a brief in English. The agent calls the business as your **caller**: it
+You write what you want in English. The agent calls the business as your **caller**: it
 discloses that it is an AI calling on your behalf, asks when they have
 availability, negotiates in German (or the other way round), and records what
 gets agreed. You watch a live English transcript and can type or speak
@@ -198,7 +198,7 @@ your call mic and *Hold to speak*.
 ### See the demo call
 
 **New call → See a demo** replays a recorded one-minute call inside the dashboard:
-the brief, the German audio, the English transcript, the mid-call steering step
+the request, the German audio, the English transcript, the mid-call steering step
 and the booking. It is not a live line and uses no microphone, keys or LiveKit;
 telephony is still the open task. The player is also available from the empty
 **Live** tab.
@@ -215,7 +215,7 @@ the committed files are what ships.
 
 1. **Settings** — save your name, timezone and the two languages once. They are
    reused for every call; the New call form never asks for them again.
-2. **New call** — write the brief (the task only), set who is being called, and
+2. **New call** — write what you want (the task only), set who is being called, and
    enter the practice number. *Start call*.
 3. You join the room as the **callee** (local test): answer out loud as if you
    were the receptionist. The agent is the *caller* — it discloses it is an AI
@@ -255,7 +255,7 @@ cd agent
 uv run python -m dragoman_agent.agent console
 ```
 
-It uses a built-in demo brief (see `brief.py:default_call_config`). Speak as the
+It uses a built-in demo task (see `brief.py:default_call_config`). Speak as the
 receptionist and it will book into SQLite. It uses whichever route
 `DRAGOMAN_PROFILE` selects; `selfhosted` needs Deepgram + OpenRouter keys, `cloud`
 needs LiveKit Cloud keys.

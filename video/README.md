@@ -4,14 +4,14 @@ Two cuts of the same captured call. No human microphone is used.
 
 | File | Format | Length | Use |
 |---|---|---|---|
-| `video/dragoman-linkedin-v2.mp4` | 1920x1080 | 85 s | Desktop / LinkedIn |
-| `video/dragoman-telephony-9x16.mp4` | 1080x1920 | 85 s | Phone, Stories, Shorts |
+| `video/dragoman-linkedin-v2.mp4` | 1920x1080 | 79 s | Desktop / LinkedIn |
+| `video/dragoman-telephony-9x16.mp4` | 1080x1920 | 79 s | Phone, Stories, Shorts |
 
 Each has a matching `.srt`; `video/dragoman-thumbnail.png` is the hook card.
 
 Both cuts are the same edit, same cards, audio, captions and timing; only the frame size and layout change. They follow the same story:
 
-1. **The brief** — defined on screen as “the instruction you give the agent”;
+1. **What you want** — shown on screen as the instruction you give the agent;
    the exact English text, the business, the languages and *Start call*.
 2. **The background call** — the agent and the receptionist talk in German; the
    operator is not on the line.
@@ -73,7 +73,7 @@ banner that changes per turn. Both put the local-test disclosure in the footer.
    Writes `video/out/ui.webm`, `session.json`, `shots/*.png`, and `observer/`.
 
 4. **Cards** — `node scripts/video/render_variants.mjs` renders every card used
-   in the final cuts: hook, brief, background call, steering, booked and end,
+   in the final cuts: hook, what you want, background call, booked and end,
    in both 16:9 and 9:16.
 
 5. **Edit** — `python scripts/video/build_variants.py` builds both cuts:
@@ -125,3 +125,8 @@ The capture used for the first cut is kept in `video/out.before-agent-fix/`
 `SRC_TOTAL` and `call_crop()` still describe the original recording. The current
 `video/out` is the re-recorded call, where the agent answers the operator
 instruction directly instead of adding an acknowledgement first.
+
+The 84.8 s cut used the current `video/out` capture, `build_variants.py` from
+commit `a46df96`, and the cards in `video/out.before-agent-fix/cards-v2/`; its
+narration is kept in `video/audio.before-opening/` (gitignored). Restore those
+and the old script to rebuild it.
