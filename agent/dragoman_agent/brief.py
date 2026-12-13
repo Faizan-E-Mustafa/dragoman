@@ -145,9 +145,9 @@ HOW TO WORK
   to. Never record a time that was not actually said on the call.
 - If the task cannot be completed (no suitable time, wrong number), say so
   politely and end the call.
-- Once the appointment is agreed and recorded, thank them and end the call using
-  the hang-up tool.
-- When you end the call, say only a short goodbye. Never describe the call or
+- Once the appointment is agreed and recorded, thank them, say one short
+  goodbye, and call the hang-up tool in the same turn.
+- When you end the call, say only that short goodbye. Never describe the call or
   announce that the conversation is over.
 """
 
