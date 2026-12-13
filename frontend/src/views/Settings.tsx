@@ -249,8 +249,8 @@ export function Settings() {
                   <p className="flex items-start gap-2 rounded-control border border-border bg-raised/50 px-3 py-2.5 text-xs leading-relaxed text-muted">
                     <Info className="mt-0.5 size-3.5 shrink-0 text-faint" aria-hidden />
                     <span>
-                      Telephony arrives in Phase 2. Until then calls run in local test
-                      mode, where your mic plays the receptionist.
+                      Telephony isn't connected yet. Until then calls run in local
+                      test mode, where your mic plays the receptionist.
                     </span>
                   </p>
                 )}

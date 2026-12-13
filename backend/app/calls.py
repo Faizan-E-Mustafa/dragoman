@@ -25,9 +25,10 @@ router = APIRouter(prefix="/api")
 def effective_callee_mode() -> str:
     """The mode a call actually runs in.
 
-    `DRAGOMAN_CALLEE_MODE=telephony` is wired ahead of Phase 2, but without a
-    trunk it would leave the agent with no real callee. Until the trunk is
-    implemented, force local mode so the dashboard cannot claim otherwise.
+    `DRAGOMAN_CALLEE_MODE=telephony` is wired ahead of the telephony work, but
+    without a trunk it would leave the agent with no real callee. Until the
+    trunk is implemented, force local mode so the dashboard cannot claim
+    otherwise.
     """
     return CALLEE_MODE if TELEPHONY_IMPLEMENTED else "local"
 

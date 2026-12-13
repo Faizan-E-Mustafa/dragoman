@@ -246,7 +246,7 @@ export default function App() {
 
             <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4 text-[11px] text-faint">
               <span>AI calls on your behalf · operator dashboard</span>
-              <Badge tone="neutral">Phase 1 · local testing</Badge>
+              <Badge tone="neutral">Local testing</Badge>
             </footer>
           </main>
         </div>
