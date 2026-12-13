@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  ArrowUpRight,
   CalendarDays,
   CalendarPlus,
   Clock,
@@ -38,7 +39,13 @@ function sortRows(rows: Appointment[]) {
   });
 }
 
-export function Appointments({ onStartCall }: { onStartCall: () => void }) {
+export function Appointments({
+  onStartCall,
+  onOpenCall,
+}: {
+  onStartCall: () => void;
+  onOpenCall: (callId: string) => void;
+}) {
   const toast = useToast();
   const [rows, setRows] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -169,12 +176,19 @@ export function Appointments({ onStartCall }: { onStartCall: () => void }) {
                         <td className="px-5 py-3.5 text-muted">{row.attendee_name || '—'}</td>
                         <td className="px-5 py-3.5">
                           {row.call_id ? (
-                            <span
-                              className="block max-w-28 truncate font-mono text-xs text-faint"
-                              title={row.call_id}
+                            <button
+                              type="button"
+                              onClick={() => onOpenCall(row.call_id!)}
+                              aria-label={`Open saved call ${row.call_id}`}
+                              title={`Open saved call ${row.call_id}`}
+                              className="group flex max-w-32 items-center gap-1 text-left font-mono text-xs text-faint transition-colors hover:text-accent"
                             >
-                              {row.call_id}
-                            </span>
+                              <span className="truncate">{row.call_id}</span>
+                              <ArrowUpRight
+                                className="size-3 shrink-0 opacity-60 transition-opacity group-hover:opacity-100"
+                                aria-hidden
+                              />
+                            </button>
                           ) : (
                             <span className="text-faint">—</span>
                           )}
@@ -206,9 +220,15 @@ export function Appointments({ onStartCall }: { onStartCall: () => void }) {
                       {row.attendee_name && <span>{row.attendee_name}</span>}
                       <span>{formatRelative(row.start_time)}</span>
                       {row.call_id && (
-                        <span className="font-mono" title={row.call_id}>
+                        <button
+                          type="button"
+                          onClick={() => onOpenCall(row.call_id!)}
+                          aria-label={`Open saved call ${row.call_id}`}
+                          className="inline-flex items-center gap-1 font-mono transition-colors hover:text-accent"
+                        >
                           {row.call_id}
-                        </span>
+                          <ArrowUpRight className="size-3 shrink-0" aria-hidden />
+                        </button>
                       )}
                     </div>
                   </li>

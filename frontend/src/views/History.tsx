@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  CalendarCheck,
   CalendarClock,
   ChevronRight,
   Eye,
@@ -51,8 +52,12 @@ function retentionText(days: number | null) {
 
 export function History({
   onStartCall,
+  focusCallId,
+  onFocusHandled,
 }: {
   onStartCall: () => void;
+  focusCallId?: string | null;
+  onFocusHandled?: () => void;
 }) {
   const toast = useToast();
   const [calls, setCalls] = useState<SavedCall[]>([]);
@@ -62,6 +67,7 @@ export function History({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<SavedCallDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const handledFocus = useRef<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -119,6 +125,17 @@ export function History({
     setSelectedId(null);
     setDetail(null);
   };
+
+  // Opened from an appointment ("View call") or the ended-call summary.
+  useEffect(() => {
+    if (!focusCallId || handledFocus.current === focusCallId) return;
+    handledFocus.current = focusCallId;
+    void openCall(focusCallId);
+    onFocusHandled?.();
+    // `openCall` is intentionally omitted: the parent clears the focus after
+    // this runs, so it must only fire when focusCallId changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusCallId, onFocusHandled]);
 
   const toneCount = calls.filter((call) => call.status === 'active').length;
 
@@ -358,6 +375,46 @@ export function History({
                     {detail.call.brief}
                   </p>
                 </div>
+
+                {detail.appointments.length > 0 ? (
+                  <div className="rounded-control border border-success/30 bg-success/[0.06] px-3.5 py-3">
+                    <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-success">
+                      <CalendarCheck className="size-3.5" aria-hidden />
+                      {detail.appointments.length === 1
+                        ? 'Booked appointment'
+                        : `Booked appointments (${detail.appointments.length})`}
+                    </div>
+                    <ul className="mt-2.5 space-y-2.5">
+                      {detail.appointments.map((appointment) => (
+                        <li
+                          key={appointment.id}
+                          className="flex flex-wrap items-baseline justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-sm text-text">{appointment.title}</div>
+                            <div className="mt-0.5 text-xs text-muted">
+                              {formatDateTime(appointment.start_time)}
+                              {appointment.duration_min
+                                ? ` · ${appointment.duration_min} min`
+                                : ''}
+                              {appointment.attendee_name
+                                ? ` · ${appointment.attendee_name}`
+                                : ''}
+                            </div>
+                          </div>
+                          <Badge tone="success">{appointment.status}</Badge>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <p className="flex items-center gap-2 text-xs text-faint">
+                    <CalendarCheck className="size-3.5" aria-hidden />
+                    {detail.call.status === 'ended'
+                      ? 'No appointment was booked on this call.'
+                      : 'No appointment booked yet.'}
+                  </p>
+                )}
 
                 {detail.lines.length === 0 ? (
                   <EmptyState

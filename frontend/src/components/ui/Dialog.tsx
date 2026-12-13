@@ -47,7 +47,12 @@ export function DialogContent({
             <X className="size-4" aria-hidden />
           </DialogPrimitive.Close>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+        <div
+          tabIndex={0}
+          className="min-h-0 flex-1 overflow-y-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/40"
+        >
+          {children}
+        </div>
         {footer && (
           <div className="border-t border-border px-5 py-3 text-[11px] text-faint">
             {footer}

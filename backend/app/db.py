@@ -80,6 +80,14 @@ def init_db() -> None:
                 status        TEXT NOT NULL DEFAULT 'booked',
                 created_at    TEXT NOT NULL
             );
+
+            -- Older agents stored the LiveKit room name ("dragoman-<id>") as
+            -- the appointment's call_id. Normalise those to the saved call id
+            -- so history and bookings line up.
+            UPDATE appointments
+               SET call_id = substr(call_id, 10)
+             WHERE call_id LIKE 'dragoman-%'
+               AND length(call_id) > 9;
             """
         )
 
@@ -168,6 +176,15 @@ def list_appointments() -> list[dict]:
     return [dict(r) for r in rows]
 
 
+def list_appointments_for_call(call_id: str) -> list[dict]:
+    with _connect() as conn:
+        rows = conn.execute(
+            "SELECT * FROM appointments WHERE call_id = ? ORDER BY start_time ASC",
+            (call_id,),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
 __all__ = [
     "DB_PATH",
     "init_db",
@@ -178,4 +195,5 @@ __all__ = [
     "purge_expired_calls",
     "end_call",
     "list_appointments",
+    "list_appointments_for_call",
 ]

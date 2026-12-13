@@ -88,7 +88,11 @@ def get_call(call_id: str) -> dict:
     call = db.get_call(call_id)
     if call is None:
         raise HTTPException(status_code=404, detail="call not found")
-    return {"call": call, "lines": db.get_transcript(call_id)}
+    return {
+        "call": call,
+        "lines": db.get_transcript(call_id),
+        "appointments": db.list_appointments_for_call(call_id),
+    }
 
 
 @router.post("/calls/{call_id}/end")

@@ -70,6 +70,7 @@ export interface SavedTranscriptLine {
 export interface SavedCallDetail {
   call: SavedCall;
   lines: SavedTranscriptLine[];
+  appointments: Appointment[];
 }
 
 export interface HealthInfo {

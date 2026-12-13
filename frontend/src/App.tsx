@@ -53,6 +53,7 @@ export default function App() {
   const [ended, setEnded] = useState(false);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [endedAt, setEndedAt] = useState<number | null>(null);
+  const [historyFocus, setHistoryFocus] = useState<string | null>(null);
   // Callbacks from an unmounting LiveKitRoom can arrive after a new call has
   // started; compare against the ref so a stale disconnect cannot end it.
   const callRef = useRef<CallToken | null>(null);
@@ -77,6 +78,11 @@ export default function App() {
     setEndedAt((value) => value ?? Date.now());
     // Stay on the live view: the transcript is the reason the operator is here.
     setTab('call');
+  };
+
+  const openInHistory = (callId: string) => {
+    setHistoryFocus(callId);
+    setTab('history');
   };
 
   useEffect(() => {
@@ -184,7 +190,7 @@ export default function App() {
                   ended={ended}
                   onEnded={() => callEnded(call.call_id)}
                   onNewCall={() => setTab('new')}
-                  onViewHistory={() => setTab('history')}
+                  onViewHistory={() => openInHistory(call.call_id)}
                 />
               </div>
             )}
@@ -209,9 +215,20 @@ export default function App() {
               </Card>
             )}
 
-            {tab === 'history' && <History onStartCall={() => setTab('new')} />}
+            {tab === 'history' && (
+              <History
+                onStartCall={() => setTab('new')}
+                focusCallId={historyFocus}
+                onFocusHandled={() => setHistoryFocus(null)}
+              />
+            )}
 
-            {tab === 'appointments' && <Appointments onStartCall={() => setTab('new')} />}
+            {tab === 'appointments' && (
+              <Appointments
+                onStartCall={() => setTab('new')}
+                onOpenCall={openInHistory}
+              />
+            )}
 
             <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4 text-[11px] text-faint">
               <span>AI calls on your behalf · operator dashboard</span>

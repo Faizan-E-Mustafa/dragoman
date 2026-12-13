@@ -191,12 +191,13 @@ your call mic and *Speak*.
    - Spoken instructions can never trigger `/end`: only typed text is parsed as
      a command.
 4. **History** lists saved calls and their transcripts — agent, callee and your
-   own typed/spoken lines. Open a call to read it. Calls are written to the local
-   SQLite file and deleted after `DRAGOMAN_CALL_RETENTION_DAYS` (default 7;
-   set `0` to keep them).
-5. **Appointments** lists what got booked. After a call ends, the **Live** tab
-   stays available and keeps the transcript on screen until you start another
-   call or reload; the same call is in **History**.
+   own typed/spoken lines. Open a call to read it and to see any appointment that
+   was booked during it. Calls are written to the local SQLite file and deleted
+   after `DRAGOMAN_CALL_RETENTION_DAYS` (default 7; set `0` to keep them).
+5. **Appointments** lists what got booked. Each call ID links back to its saved
+   transcript. After a call ends, the **Live** tab stays available and keeps the
+   transcript on screen until you start another call or reload; the same call is
+   in **History**.
 
 ## Console mode (no server, no browser, no phone)
 

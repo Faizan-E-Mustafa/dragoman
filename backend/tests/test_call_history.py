@@ -59,6 +59,24 @@ def _add_line(
         )
 
 
+def _add_appointment(
+    store,
+    appointment_id: str,
+    call_id: str,
+    *,
+    title: str = "Teeth cleaning",
+    start_time: str = "2026-12-20T09:00:00+01:00",
+) -> None:
+    with store._connect() as conn:
+        conn.execute(
+            "INSERT INTO appointments "
+            "(id, call_id, title, start_time, duration_min, timezone, "
+            " attendee_name, attendee_phone, notes, status, created_at) "
+            "VALUES (?, ?, ?, ?, 30, 'Europe/Berlin', 'Mustafa', '', '', 'booked', ?)",
+            (appointment_id, call_id, title, start_time, _iso()),
+        )
+
+
 def test_purge_removes_old_calls_and_their_transcripts(store):
     _create(store, "old", _iso(days_ago=8))
     _create(store, "fresh", _iso(days_ago=1))
@@ -107,11 +125,34 @@ def test_transcript_is_returned_in_time_order(store):
 def test_detail_route_returns_call_and_lines(store):
     _create(store, "call", _iso(days_ago=1))
     _add_line(store, "line", "call", _iso(days_ago=1))
+    _add_appointment(store, "appt", "call")
 
     result = calls.get_call("call")
 
     assert result["call"]["id"] == "call"
     assert [line["id"] for line in result["lines"]] == ["line"]
+    assert [row["id"] for row in result["appointments"]] == ["appt"]
+
+
+def test_detail_route_does_not_mix_appointments_between_calls(store):
+    _create(store, "a", _iso(days_ago=1))
+    _create(store, "b", _iso(days_ago=1))
+    _add_appointment(store, "appt-a", "a")
+    _add_appointment(store, "appt-b", "b")
+
+    assert [row["id"] for row in calls.get_call("a")["appointments"]] == ["appt-a"]
+
+
+def test_legacy_room_name_call_ids_are_normalised(store):
+    _add_appointment(store, "legacy", "dragoman-call123")
+
+    store.init_db()
+
+    with store._connect() as conn:
+        call_id = conn.execute(
+            "SELECT call_id FROM appointments WHERE id = 'legacy'"
+        ).fetchone()["call_id"]
+    assert call_id == "call123"
 
 
 def test_detail_route_rejects_expired_calls(store):
