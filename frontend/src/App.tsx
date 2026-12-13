@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarDays,
-  Languages,
   PhoneIncoming,
   PhoneOutgoing,
   Radio,
 } from 'lucide-react';
 
+import { BrandMark } from './components/BrandMark';
 import { Badge } from './components/ui/Badge';
 import { StatusDot } from './components/ui/StatusDot';
 import { Tabs, type TabItem } from './components/ui/Tabs';
@@ -118,9 +118,7 @@ export default function App() {
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
               <div className="flex h-14 items-center justify-between gap-4">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <div className="flex size-8 items-center justify-center rounded-[9px] border border-accent/30 bg-accent/10 text-accent">
-                    <Languages className="size-4" aria-hidden />
-                  </div>
+                  <BrandMark className="size-8 shrink-0" />
                   <div className="min-w-0">
                     <div className="text-sm font-semibold leading-tight tracking-[-0.01em]">
                       Dragoman
