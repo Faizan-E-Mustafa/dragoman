@@ -197,7 +197,7 @@ your call mic and *Hold to speak*.
 
 ### See the demo call
 
-**New call → See a demo** replays a recorded 54-second call inside the dashboard:
+**New call → See a demo** replays a recorded one-minute call inside the dashboard:
 the brief, the German audio, the English transcript, the mid-call steering step
 and the booking. It is not a live line and uses no microphone, keys or LiveKit;
 telephony is still the open task. The player is also available from the empty

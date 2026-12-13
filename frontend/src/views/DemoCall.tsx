@@ -373,7 +373,7 @@ export function DemoCall({
               <div className="px-4 py-6 sm:px-6 sm:py-8">
                 <div className="max-w-2xl">
                   <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-faint">
-                    A 54-second walkthrough
+                    A one-minute walkthrough
                   </p>
                   <h2 className="mt-1 text-xl font-semibold tracking-[-0.02em] text-text sm:text-2xl">
                     A real call, from brief to booking

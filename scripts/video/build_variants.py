@@ -50,7 +50,7 @@ T0 = SESSION["videoStartWall"] / 1000.0
 TRACKS = {t["kind"]: t for t in META["tracks"]}
 AGENT = (ROOT / TRACKS["agent"]["file"], TRACKS["agent"]["start_wall"] - T0)
 CALLEE = (ROOT / TRACKS["callee"]["file"], TRACKS["callee"]["start_wall"] - T0)
-SRC_TOTAL = 95.4
+SRC_TOTAL = 102.8
 
 # ASS colours are BGR.
 SPEAKERS = {
@@ -67,31 +67,30 @@ SPEAKERS = {
 # Complete turns, cut at sentence boundaries. The old plan was written against
 # an earlier capture and sliced every turn in half.
 S3 = [
-    (15.1, 30.0),   # agent: greeting, request, availability question
-    (34.2, 42.4),   # receptionist: offer
-    (43.3, 53.7),   # agent: reads the slot back
-    (53.7, 58.3),   # pause for the operator instruction
-    (67.5, 73.1),   # agent: acknowledges, asks the check-up question
-    (77.6, 84.5),   # receptionist: answers
-    (89.2, 92.6),   # agent: goodbye
+    (15.0, 28.6),   # agent: greeting, request, availability question
+    (32.1, 41.5),   # receptionist: greeting and offer
+    (43.3, 53.4),   # agent: reads the slot back and asks to book
+    (53.4, 58.0),   # pause for the operator instruction
+    (69.0, 73.3),   # agent: asks the check-up question
+    (80.1, 87.5),   # receptionist: answers and asks to book
+    (89.0, 92.9),   # agent: goodbye
 ]
 
 # Times are relative to the start of the call (S3).
 C3 = [
     (0.15, 6.05, "AGENT", "Good day. I'm an AI assistant\\Ncalling on behalf of Mustafa."),
-    (6.20, 12.20, "AGENT", "He'd like a dental cleaning next week,\\Npreferably in the morning."),
-    (12.40, 14.45, "AGENT", "Do you have any availability?"),
-    (15.05, 17.90, "CALLEE", "Dr. Weber's dental office, good morning."),
-    (18.00, 22.60, "CALLEE", "Yes, I have an opening:\\NMonday the 21st, at 9:15."),
-    (23.45, 24.90, "AGENT", "That works very well."),
-    (25.20, 31.50, "AGENT", "Monday, 21 December at 9:15\\Nis perfect for Mustafa."),
-    (31.50, 33.40, "AGENT", "Can we book that appointment?"),
-    (33.80, 37.60, "OPERATOR", "Before you confirm, ask whether\\Nthe cleaning includes a check-up.\\N{\\fs20\\c&HA7938B&}(Only the agent hears this.)"),
-    (38.30, 39.95, "AGENT", "That sounds good, thank you."),
-    (40.25, 43.60, "AGENT", "Does the dental cleaning also\\Ninclude a check-up?"),
-    (44.10, 46.55, "CALLEE", "Yes, the check-up is included\\Nin the price."),
-    (46.60, 50.40, "CALLEE", "Monday at 9:15 works —\\Nplease book it."),
-    (50.75, 53.90, "AGENT", "Thank you for the confirmation.\\NGoodbye."),
+    (6.20, 11.35, "AGENT", "He'd like a professional teeth cleaning\\Nnext week, in the morning."),
+    (11.50, 13.20, "AGENT", "Do you have any openings?"),
+    (13.75, 16.45, "CALLEE", "Dr. Weber's dental office, good day."),
+    (16.60, 22.60, "CALLEE", "Yes, I have an opening:\\NMonday the 21st, at 9:15."),
+    (23.20, 24.85, "AGENT", "That sounds very good."),
+    (25.10, 31.10, "AGENT", "Monday, 21 December at 9:15\\Nis perfect for Mustafa."),
+    (31.25, 33.00, "AGENT", "Can we schedule that appointment?"),
+    (33.40, 37.10, "OPERATOR", "Before you confirm, ask whether\\Nthe cleaning includes a check-up.\\N{\\fs20\\c&HA7938B&}(Only the agent hears this.)"),
+    (37.85, 41.90, "AGENT", "Does the dental cleaning also\\Ninclude a check-up?"),
+    (42.25, 44.95, "CALLEE", "Yes, the check-up is included\\Nin the price."),
+    (45.10, 49.20, "CALLEE", "Monday at 9:15 works —\\Nplease book it."),
+    (49.60, 53.20, "AGENT", "Thank you for confirming.\\NGoodbye."),
 ]
 
 
@@ -268,12 +267,12 @@ def call_crop(crop: tuple[int, int, int, int], size: tuple[int, int],
               intro_s: float, goodbye_s: float, tag: str) -> Path:
     """Real transcript panel, with stills while the app is still finalising."""
     live = OUT / f"{tag}-live.mp4"
-    cut_video([(43.6, 51.8), (55.6, 66.0), (66.4, 71.0), (73.8, 79.4),
-               (85.8, 92.7)], live, crop, size)
+    cut_video([(46.0, 55.4), (55.4, 65.5), (69.5, 74.1), (74.5, 78.8),
+               (87.5, 94.9)], live, crop, size)
     intro = OUT / f"{tag}-intro.mp4"
-    still_clip(OUT / "ui.webm", 34.5, crop, size, intro_s, intro)
+    still_clip(OUT / "ui.webm", 30.5, crop, size, intro_s, intro)
     bye = OUT / f"{tag}-bye.mp4"
-    still_clip(OUT / "ui.webm", 93.5, crop, size, goodbye_s, bye)
+    still_clip(OUT / "ui.webm", 94.5, crop, size, goodbye_s, bye)
     out = OUT / f"{tag}-crop.mp4"
     concat_video([intro, live, bye], out)
     return out
@@ -336,7 +335,7 @@ def build_widescreen() -> None:
     build_ass(ass, C3, 1920, 1080, 34, 80, 20, banner=banner,
               banner_pos=(56, 480), banner_label=14, banner_name=36)
 
-    crop = call_crop((250, 290, 1100, 550), (1260, 630), 14.9, 3.4, "v2")
+    crop = call_crop((250, 290, 1100, 550), (1260, 630), 13.6, 3.9, "v2")
 
     wave = OUT / "v2-wave.mp4"
     run(["ffmpeg", "-y", "-i", str(audio), "-filter_complex",
@@ -412,7 +411,7 @@ def build_vertical() -> None:
     build_ass(ass, C3, 1080, 1920, 42, 250, 23, banner=banner,
               banner_pos=(56, 340), banner_label=13, banner_name=32)
 
-    crop = call_crop((250, 290, 1100, 550), (1080, 540), 14.9, 3.4, "v3")
+    crop = call_crop((250, 290, 1100, 550), (1080, 540), 13.6, 3.9, "v3")
 
     wave = OUT / "v3-wave.mp4"
     run(["ffmpeg", "-y", "-i", str(audio), "-filter_complex",

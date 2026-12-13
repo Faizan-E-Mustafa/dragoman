@@ -4,8 +4,8 @@ Two cuts of the same captured call. No human microphone is used.
 
 | File | Format | Length | Use |
 |---|---|---|---|
-| `video/dragoman-linkedin-v2.mp4` | 1920x1080 | 86 s | Desktop / LinkedIn |
-| `video/dragoman-telephony-9x16.mp4` | 1080x1920 | 86 s | Phone, Stories, Shorts |
+| `video/dragoman-linkedin-v2.mp4` | 1920x1080 | 85 s | Desktop / LinkedIn |
+| `video/dragoman-telephony-9x16.mp4` | 1080x1920 | 85 s | Phone, Stories, Shorts |
 
 Each has a matching `.srt`; `video/dragoman-thumbnail.png` is the hook card.
 
@@ -110,9 +110,18 @@ appointment.
 `scripts/video/build_demo_assets.py` turns the same captured call into the
 static assets used by the dashboard's **See a demo** player:
 
-- `frontend/public/demo/call.opus` — the 54 s call bed with the instruction.
+- `frontend/public/demo/call.opus` — the call bed with the instruction.
 - `frontend/public/demo/demo.json` — turns, timings, notes and the booking.
 
 It needs the local capture and the demo call in `dragoman.db`; the committed
 files are what the app reads. The player itself is documented in the main
 README.
+
+## Previous cut
+
+The capture used for the first cut is kept in `video/out.before-agent-fix/`
+(gitignored). To rebuild that cut, copy it back to `video/out` and use
+`scripts/video/build_variants.py` from commit `3aaf8d8`: its `S3`, `C3`,
+`SRC_TOTAL` and `call_crop()` still describe the original recording. The current
+`video/out` is the re-recorded call, where the agent answers the operator
+instruction directly instead of adding an acknowledgement first.

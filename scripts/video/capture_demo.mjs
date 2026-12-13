@@ -241,6 +241,16 @@ async function main() {
   await page.screenshot({ path: path.join(SHOTS, '03-spoken-instruction.png') });
 
   await waitTurnEnd();
+  // The shorter, direct reply after an instruction can finish while the
+  // dashboard is still publishing the turn. Give it a beat before the callee
+  // answers, and make sure the hold-to-speak release left the mic live.
+  await sleep(2500);
+  if ((await ui()).ended) throw new Error('call ended before the confirmation');
+  if (await page.getByRole('button', { name: 'Mic off' }).count()) {
+    log('mic_was_off');
+    await page.getByRole('button', { name: 'Mic off' }).click();
+    await sleep(600);
+  }
   await play('c3');
   await page.screenshot({ path: path.join(SHOTS, '04-live-confirm.png') });
 
@@ -273,27 +283,41 @@ async function main() {
   await page.screenshot({ path: path.join(SHOTS, '05-ended.png') });
 
   // ---- Booking + history --------------------------------------------------
-  await page.getByRole('tab', { name: /Appointments/ }).click();
-  await page.getByText(/Call a dental practice/).first().waitFor();
-  await sleep(1200);
-  const booking = page
-    .getByText(/Call a dental practice in Berlin/)
-    .filter({ visible: true })
-    .first();
-  await booking.scrollIntoViewIfNeeded();
-  await sleep(1800);
-  await page.screenshot({ path: path.join(SHOTS, '06-appointment.png') });
-  log('appointment_view');
+  // These screenshots are for review; the final cuts use rendered cards. Never
+  // let a stale appointments fetch stop the video from being saved.
+  try {
+    await page.getByRole('tab', { name: /Appointments/ }).click();
+    await page
+      .getByText(/Call a dental practice/)
+      .filter({ visible: true })
+      .first()
+      .waitFor({ timeout: 10000 });
+    await sleep(1200);
+    const booking = page
+      .getByText(/Call a dental practice in Berlin/)
+      .filter({ visible: true })
+      .first();
+    await booking.scrollIntoViewIfNeeded();
+    await sleep(1800);
+    await page.screenshot({ path: path.join(SHOTS, '06-appointment.png') });
+    log('appointment_view');
+  } catch (error) {
+    console.warn('[capture] appointment screenshot skipped:', String(error));
+  }
 
-  await page.getByRole('tab', { name: /History/ }).click();
-  await page
-    .getByText(/Zahnarztpraxis Dr\. Weber/)
-    .filter({ visible: true })
-    .first()
-    .waitFor();
-  await sleep(2200);
-  await page.screenshot({ path: path.join(SHOTS, '07-history.png') });
-  log('history_view');
+  try {
+    await page.getByRole('tab', { name: /History/ }).click();
+    await page
+      .getByText(/Zahnarztpraxis Dr\. Weber/)
+      .filter({ visible: true })
+      .first()
+      .waitFor({ timeout: 10000 });
+    await sleep(2200);
+    await page.screenshot({ path: path.join(SHOTS, '07-history.png') });
+    log('history_view');
+  } catch (error) {
+    console.warn('[capture] history screenshot skipped:', String(error));
+  }
 
   // ---- Finish -------------------------------------------------------------
   await page.close();

@@ -30,15 +30,18 @@ REPO_ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
 DB = REPO_ROOT / "dragoman.db"
-CALL_ID = "4cf99098dad4"
+CALL_ID = "b4d2130d8565"
 OUT_DIR = REPO_ROOT / "frontend" / "public" / "demo"
 OPUS_BITRATE = "48k"
-TITLE_EN = "Dental cleaning with check-up"
+TITLE_EN = "Professional teeth cleaning with check-up"
 
-# One line per turn, in the order of S3. The fourth turn is the instruction.
+# The receptionist's first turn is two transcript lines (greeting and offer),
+# so there are eight lines for the seven call segments.
+LINE_SEGMENTS = [0, 1, 1, 2, 3, 4, 5, 6]
 NOTES = [
     "Discloses it is an AI calling for you",
     "Answers in German — you read it in English",
+    "Offers the time in German — you read it in English",
     "Reads the slot back before booking",
     "Only the agent hears this",
     "Answers your follow-up in German",
@@ -92,8 +95,8 @@ def load_rows():
 
     if call is None:
         fail(f"call {CALL_ID} is not in {DB.name}")
-    if len(lines) != len(S3):
-        fail(f"expected {len(S3)} transcript lines, found {len(lines)}")
+    if len(lines) != len(LINE_SEGMENTS):
+        fail(f"expected {len(LINE_SEGMENTS)} transcript lines, found {len(lines)}")
     if booking is None:
         fail(f"no appointment for call {CALL_ID}")
     return call, lines, booking
@@ -103,7 +106,7 @@ def build() -> None:
     call, lines, booking = load_rows()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    starts, _ = cut_plan(S3)
+    starts, total = cut_plan(S3)
     steer_at = starts[3]
     instruction_at = steer_at + 0.3
     resume_at = starts[4]
@@ -137,13 +140,25 @@ def build() -> None:
     normalised.unlink()
     audio_seconds = round(duration(opus), 2)
 
+    operator_index = next(
+        (index for index, row in enumerate(lines) if row["role"] == "operator"),
+        None,
+    )
+    if operator_index is None:
+        fail("no operator instruction in the transcript")
+
     turns = []
-    for index, (row, (a, b)) in enumerate(zip(lines, S3)):
-        start = starts[index]
-        end = start + (b - a)
-        if row["role"] == "operator":
+    for index, row in enumerate(lines):
+        segment = LINE_SEGMENTS[index]
+        start = starts[segment]
+        end = starts[segment + 1] if segment + 1 < len(starts) else total
+        if index == operator_index:
             start = instruction_at
             end = instruction_at + MANIFEST["i1"]["duration"]
+        elif segment == 1 and index > 1:
+            # The receptionist's greeting and offer are one audio turn; show the
+            # offer line when the voice reaches it.
+            start = starts[1] + 2.8
         turns.append(
             {
                 "start": round(start, 2),
@@ -154,9 +169,6 @@ def build() -> None:
                 "note": NOTES[index],
             }
         )
-
-    if turns[3]["role"] != "operator":
-        fail("the fourth turn is not the operator instruction")
 
     data = {
         "call_id": CALL_ID,
@@ -169,7 +181,7 @@ def build() -> None:
         "steer_at": round(steer_at, 2),
         "instruction_at": round(instruction_at, 2),
         "resume_at": round(resume_at, 2),
-        "instruction": lines[3]["english"],
+        "instruction": lines[operator_index]["english"],
         "turns": turns,
         "booking": {
             "title": booking["notes"] or booking["title"],

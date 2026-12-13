@@ -25,87 +25,82 @@ Good day. I'm an AI assistant
 calling on behalf of Mustafa.
 
 6
-00:00:29,400 --> 00:00:35,400
+00:00:29,400 --> 00:00:34,550
 AGENT · GERMAN
-He'd like a dental cleaning next week,
-preferably in the morning.
+He'd like a professional teeth cleaning
+next week, in the morning.
 
 7
-00:00:35,600 --> 00:00:37,650
+00:00:34,700 --> 00:00:36,400
 AGENT · GERMAN
-Do you have any availability?
+Do you have any openings?
 
 8
-00:00:38,250 --> 00:00:41,100
+00:00:36,950 --> 00:00:39,650
 RECEPTIONIST · GERMAN
-Dr. Weber's dental office, good morning.
+Dr. Weber's dental office, good day.
 
 9
-00:00:41,200 --> 00:00:45,800
+00:00:39,800 --> 00:00:45,800
 RECEPTIONIST · GERMAN
 Yes, I have an opening:
 Monday the 21st, at 9:15.
 
 10
-00:00:46,650 --> 00:00:48,100
+00:00:46,400 --> 00:00:48,050
 AGENT · GERMAN
-That works very well.
+That sounds very good.
 
 11
-00:00:48,400 --> 00:00:54,700
+00:00:48,300 --> 00:00:54,300
 AGENT · GERMAN
 Monday, 21 December at 9:15
 is perfect for Mustafa.
 
 12
-00:00:54,700 --> 00:00:56,600
+00:00:54,450 --> 00:00:56,200
 AGENT · GERMAN
-Can we book that appointment?
+Can we schedule that appointment?
 
 13
-00:00:57,000 --> 00:01:00,800
+00:00:56,600 --> 00:01:00,300
 YOU · ENGLISH
 Before you confirm, ask whether
 the cleaning includes a check-up.
 (Only the agent hears this.)
 
 14
-00:01:01,500 --> 00:01:03,150
-AGENT · GERMAN
-That sounds good, thank you.
-
-15
-00:01:03,450 --> 00:01:06,800
+00:01:01,050 --> 00:01:05,100
 AGENT · GERMAN
 Does the dental cleaning also
 include a check-up?
 
-16
-00:01:07,300 --> 00:01:09,750
+15
+00:01:05,450 --> 00:01:08,150
 RECEPTIONIST · GERMAN
 Yes, the check-up is included
 in the price.
 
-17
-00:01:09,800 --> 00:01:13,600
+16
+00:01:08,300 --> 00:01:12,400
 RECEPTIONIST · GERMAN
 Monday at 9:15 works —
 please book it.
 
-18
-00:01:13,950 --> 00:01:17,100
+17
+00:01:12,800 --> 00:01:16,400
 AGENT · GERMAN
-Thank you for the confirmation.
+Thank you for confirming.
 Goodbye.
 
-19
-00:01:17,400 --> 00:01:20,800
+18
+00:01:16,700 --> 00:01:20,100
 NARRATOR
 It confirms the time,
 and saves the booking to your dashboard.
 
-20
-00:01:21,400 --> 00:01:25,100
+19
+00:01:20,700 --> 00:01:24,400
 NARRATOR
 Dragoman. You write English. It speaks German.
 
