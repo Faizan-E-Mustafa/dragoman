@@ -115,12 +115,23 @@ export function NewCall({
             {targetLabel}.
           </p>
         </div>
-        <div className="flex items-center gap-2 rounded-full border border-border bg-raised px-3 py-1 text-xs text-muted">
-          <Sparkles className="size-3.5 text-accent" aria-hidden />
-          What you want → call → transcript
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={onOpenDemo}
+            className="inline-flex items-center gap-1.5 text-xs text-muted transition-colors hover:text-text"
+          >
+            <Play className="size-3.5" aria-hidden />
+            Watch the recorded call
+          </button>
+          <div className="flex items-center gap-2 rounded-full border border-border bg-raised px-3 py-1 text-xs text-muted">
+            <Sparkles className="size-3.5 text-accent" aria-hidden />
+            What you want → call → transcript
+          </div>
         </div>
       </div>
 
+      {!loadingSettings && !callerName && (
       <Card className="overflow-hidden border-accent/30 bg-accent/[0.035]">
         <div className="grid sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <button
@@ -158,6 +169,7 @@ export function NewCall({
           </div>
         </div>
       </Card>
+      )}
 
       {healthLoaded && !telephony && (
         <div className="flex items-start gap-2.5 rounded-card border border-border bg-raised/50 px-4 py-3 text-xs leading-relaxed text-muted">

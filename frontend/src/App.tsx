@@ -59,10 +59,34 @@ export default function App() {
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [endedAt, setEndedAt] = useState<number | null>(null);
   const [historyFocus, setHistoryFocus] = useState<string | null>(null);
-  const [demoOpen, setDemoOpen] = useState(false);
+  const [demoOpen, setDemoOpen] = useState(
+    () => new URLSearchParams(window.location.search).get('demo') === '1',
+  );
   // Callbacks from an unmounting LiveKitRoom can arrive after a new call has
   // started; compare against the ref so a stale disconnect cannot end it.
   const callRef = useRef<CallToken | null>(null);
+
+  const openDemo = () => {
+    if (demoOpen) return;
+    setDemoOpen(true);
+    const url = new URL(window.location.href);
+    url.searchParams.set('demo', '1');
+    window.history.pushState({}, '', url);
+  };
+
+  const closeDemo = () => {
+    setDemoOpen(false);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('demo');
+    window.history.replaceState({}, '', url);
+  };
+
+  useEffect(() => {
+    const sync = () =>
+      setDemoOpen(new URLSearchParams(window.location.search).get('demo') === '1');
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, []);
 
   // `call` stays set after a call ends so the transcript is still readable.
   // It is only replaced when the operator starts a new call.
@@ -75,7 +99,7 @@ export default function App() {
     setEnded(false);
     setStartedAt(Date.now());
     setEndedAt(null);
-    setDemoOpen(false);
+    closeDemo();
     setTab('call');
   };
 
@@ -185,7 +209,7 @@ export default function App() {
                   items={tabs}
                   value={tab}
                   onChange={(next) => {
-                    setDemoOpen(false);
+                    closeDemo();
                     setTab(next as Tab);
                   }}
                   ariaLabel="Dragoman sections"
@@ -197,9 +221,9 @@ export default function App() {
           <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
             {demoOpen && (
               <DemoCall
-                onClose={() => setDemoOpen(false)}
+                onClose={closeDemo}
                 onStartCall={() => {
-                  setDemoOpen(false);
+                  closeDemo();
                   setTab('new');
                 }}
               />
@@ -209,7 +233,7 @@ export default function App() {
               <NewCall
                 onStart={startCall}
                 onOpenSettings={() => setTab('settings')}
-                onOpenDemo={() => setDemoOpen(true)}
+                onOpenDemo={openDemo}
               />
             )}
 
@@ -240,7 +264,7 @@ export default function App() {
                         <PhoneOutgoing className="size-4" aria-hidden />
                         Start a call
                       </Button>
-                      <Button variant="secondary" onClick={() => setDemoOpen(true)}>
+                      <Button variant="secondary" onClick={openDemo}>
                         <Play className="size-4" aria-hidden />
                         Watch the recorded call
                       </Button>
@@ -269,7 +293,17 @@ export default function App() {
 
             <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4 text-[11px] text-faint">
               <span>AI calls on your behalf · operator dashboard</span>
-              <Badge tone="neutral">Local testing</Badge>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={openDemo}
+                  className="inline-flex items-center gap-1.5 transition-colors hover:text-text"
+                >
+                  <Play className="size-3" aria-hidden />
+                  Watch the recorded call
+                </button>
+                <Badge tone="neutral">Local testing</Badge>
+              </div>
             </footer>
           </main>
         </div>

@@ -202,11 +202,15 @@ your call mic and *Hold to speak*.
 
 ### See the demo call
 
-**New call → Watch the recorded call** replays a recorded one-minute call inside the dashboard:
-the request, the German audio, the English transcript, the mid-call steering step
-and the booking. It is not a live line and uses no microphone, keys or LiveKit;
-telephony is still the open task. The player is also available from the empty
-**Live** tab.
+The recorded demo is built into the dashboard. **New call** shows it at the top
+until your settings (name, timezone, languages) are saved. After that, use
+**Watch the recorded call** in the page header or the footer, or open
+`/?demo=1`.
+
+It replays a one-minute call: the request, the German audio, the English
+transcript, the mid-call steering step and the booking. It is not a live line and
+uses no microphone, keys or LiveKit; telephony is still the open task. The empty
+**Live** tab also links to it.
 
 The player reads two static files, `frontend/public/demo/call.opus` and
 `demo.json`. Regenerate them from the local capture with:
@@ -217,23 +221,6 @@ python3 scripts/video/build_demo_assets.py
 
 The script needs `video/out/`, `video/audio/` and the demo call in `dragoman.db`;
 the committed files are what ships.
-
-### Deploy the standalone demo
-
-The player is static: no backend, microphone, keys or GitHub. Build a folder you
-can upload to any host:
-
-```bash
-./scripts/build-demo.sh
-```
-
-`demo-dist/` contains `index.html`, `assets/`, `demo/` and `favicon.svg`.
-Upload it as the site root, or copy it into a demo path on an existing site
-(Netlify, Vercel, Cloudflare Pages, S3, nginx). For a subpath, set the base:
-
-```bash
-VITE_BASE=/demo/ ./scripts/build-demo.sh
-```
 
 1. **Settings** — save your name, timezone and the two languages once. They are
    reused for every call; the New call form never asks for them again.

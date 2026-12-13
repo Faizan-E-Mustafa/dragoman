@@ -102,14 +102,9 @@ const DEMO_AUDIO = `${BASE}/demo/call.opus`;
 export function DemoCall({
   onClose,
   onStartCall,
-  standalone = false,
-  startLabel = 'Start a real call',
 }: {
   onClose: () => void;
   onStartCall: () => void;
-  /** Public demo page: hide Close and use a different primary CTA. */
-  standalone?: boolean;
-  startLabel?: string;
 }) {
   const toast = useToast();
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -338,12 +333,10 @@ export function DemoCall({
                 {playing ? 'Pause' : 'Resume'}
               </Button>
             )}
-            {!standalone && (
-              <Button variant="ghost" size="sm" onClick={close}>
-                <X className="size-3.5" aria-hidden />
-                Close
-              </Button>
-            )}
+            <Button variant="ghost" size="sm" onClick={close}>
+              <X className="size-3.5" aria-hidden />
+              Close
+            </Button>
           </div>
         </header>
 
@@ -610,7 +603,7 @@ export function DemoCall({
                       <div className="flex flex-wrap items-center gap-2">
                         <Button variant="primary" onClick={onStartCall}>
                           <ArrowRight className="size-4" aria-hidden />
-                          {startLabel}
+                          Start a real call
                         </Button>
                         <Button variant="secondary" onClick={replay}>
                           <RotateCcw className="size-4" aria-hidden />
