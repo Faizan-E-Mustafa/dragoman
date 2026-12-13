@@ -74,7 +74,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               onOpenChange={(open) => {
                 if (!open) dismiss(item.id);
               }}
-              className="flex w-full items-start gap-3 rounded-card border border-border-strong bg-raised p-3.5 shadow-[0_12px_32px_rgba(0,0,0,0.45)] animate-rise data-[state=closed]:animate-[fade-in_120ms_ease-in_reverse]"
+              className="flex w-full items-start gap-3 rounded-card border border-border-strong bg-raised p-3.5 shadow-xl animate-rise data-[state=closed]:animate-[fade-in_120ms_ease-in_reverse]"
             >
               <Icon className={cn('mt-0.5 size-4 shrink-0', TONE_COLOR[tone])} aria-hidden />
               <div className="min-w-0 flex-1">
@@ -88,7 +88,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 )}
               </div>
               <ToastPrimitive.Close
-                className="rounded p-1 text-faint transition-colors hover:bg-white/5 hover:text-text"
+                className="rounded p-1 text-faint transition-colors hover:bg-overlay hover:text-text"
                 aria-label="Dismiss notification"
               >
                 <X className="size-3.5" aria-hidden />

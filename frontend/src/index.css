@@ -30,6 +30,9 @@
   --color-warn: #e5b567;
   --color-danger: #ff5c5c;
 
+  /* Subtle overlay used for hovers, skeletons and quiet fills. */
+  --color-overlay: rgba(255, 255, 255, 0.05);
+
   --radius-control: 0.5rem;
   --radius-card: 0.75rem;
 }
@@ -38,6 +41,30 @@
   html {
     color-scheme: dark;
     background-color: var(--color-bg);
+  }
+
+  html[data-theme='light'] {
+    color-scheme: light;
+
+    --color-bg: #f5f7fa;
+    --color-surface: #ffffff;
+    --color-raised: #eef1f6;
+    --color-hover: #e5e9f0;
+    --color-border: #e3e7ee;
+    --color-border-strong: #c9d1dd;
+
+    --color-text: #151a23;
+    --color-muted: #4f5868;
+    --color-faint: #626c7f;
+    --color-ink: #ffffff;
+
+    --color-accent: #3563e9;
+    --color-accent-strong: #2a55cf;
+    --color-success: #0a7a52;
+    --color-warn: #8a5a06;
+    --color-danger: #c02f2f;
+
+    --color-overlay: rgba(15, 23, 42, 0.05);
   }
 
   body {

@@ -279,7 +279,7 @@ export function NewCall({ onStart }: { onStart: (call: CallToken) => void }) {
         </div>
       </div>
 
-      <Card className="z-30 border-border-strong bg-surface/95 shadow-[0_10px_30px_rgba(0,0,0,0.35)] backdrop-blur lg:sticky lg:bottom-4">
+      <Card className="z-30 border-border-strong bg-surface/95 shadow-lg backdrop-blur lg:sticky lg:bottom-4">
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
           <div className="min-w-0">
             <p className="text-sm text-text">

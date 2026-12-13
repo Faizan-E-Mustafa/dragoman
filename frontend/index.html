@@ -9,6 +9,25 @@
       content="Dragoman operator console: place an AI call in another language and follow the live English transcript."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Apply the saved or system theme before first paint.
+      (function () {
+        try {
+          var saved = localStorage.getItem('dragoman-theme');
+          var theme =
+            saved === 'light' || saved === 'dark'
+              ? saved
+              : window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark';
+          document.documentElement.dataset.theme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#f5f7fa' : '#0b0d12');
+        } catch (error) {
+          /* localStorage may be blocked */
+        }
+      })();
+    </script>
     <title>Dragoman · Operator console</title>
   </head>
   <body>

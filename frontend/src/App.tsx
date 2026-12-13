@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 
 import { BrandMark } from './components/BrandMark';
+import { ThemeToggle } from './components/ThemeToggle';
 import { Badge } from './components/ui/Badge';
 import { StatusDot } from './components/ui/StatusDot';
 import { Tabs, type TabItem } from './components/ui/Tabs';
@@ -129,26 +130,29 @@ export default function App() {
                   </div>
                 </div>
 
-                {call ? (
-                  <button
-                    type="button"
-                    onClick={() => setTab('call')}
-                    className="group flex items-center gap-2 rounded-full border border-border bg-raised px-3 py-1 text-xs text-muted transition-colors hover:border-border-strong hover:text-text"
-                  >
-                    <StatusDot tone={ended ? 'idle' : 'ok'} pulse={active} />
-                    <span>{ended ? 'Call ended' : 'On call'}</span>
-                    {elapsed && (
-                      <span className="font-mono text-[11px] tabular-nums text-faint group-hover:text-muted">
-                        {elapsed}
-                      </span>
-                    )}
-                  </button>
-                ) : (
-                  <div className="hidden items-center gap-2 text-xs text-faint sm:flex">
-                    <StatusDot tone="idle" />
-                    Ready
-                  </div>
-                )}
+                <div className="flex items-center gap-2.5">
+                  {call ? (
+                    <button
+                      type="button"
+                      onClick={() => setTab('call')}
+                      className="group flex items-center gap-2 rounded-full border border-border bg-raised px-3 py-1 text-xs text-muted transition-colors hover:border-border-strong hover:text-text"
+                    >
+                      <StatusDot tone={ended ? 'idle' : 'ok'} pulse={active} />
+                      <span>{ended ? 'Call ended' : 'On call'}</span>
+                      {elapsed && (
+                        <span className="font-mono text-[11px] tabular-nums text-faint group-hover:text-muted">
+                          {elapsed}
+                        </span>
+                      )}
+                    </button>
+                  ) : (
+                    <div className="hidden items-center gap-2 text-xs text-faint sm:flex">
+                      <StatusDot tone="idle" />
+                      Ready
+                    </div>
+                  )}
+                  <ThemeToggle />
+                </div>
               </div>
 
               <Tabs

@@ -11,10 +11,10 @@ const VARIANT: Record<ButtonVariant, string> = {
     'bg-accent text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] hover:bg-accent-strong active:bg-accent',
   secondary:
     'border border-border bg-raised text-text hover:border-border-strong hover:bg-hover active:bg-raised',
-  ghost: 'text-muted hover:bg-white/5 hover:text-text',
+  ghost: 'text-muted hover:bg-overlay hover:text-text',
   outline:
-    'border border-border bg-transparent text-text hover:border-border-strong hover:bg-white/5',
-  danger: 'bg-danger text-[#2a0606] hover:bg-[#ff7373] active:bg-danger',
+    'border border-border bg-transparent text-text hover:border-border-strong hover:bg-overlay',
+  danger: 'bg-danger text-ink hover:brightness-110 active:brightness-95',
 };
 
 const SIZE: Record<ButtonSize, string> = {
@@ -48,6 +48,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         'disabled:pointer-events-none disabled:opacity-45',
         VARIANT[variant],
         SIZE[size],
+        !loading &&
+          (variant === 'primary' || variant === 'danger') &&
+          'disabled:bg-border disabled:text-muted disabled:opacity-100',
         className,
       )}
       disabled={disabled || loading}

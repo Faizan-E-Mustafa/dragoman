@@ -74,7 +74,7 @@ const ROLE: Record<
     icon: Hand,
     color: 'text-muted',
     border: 'border-border-strong',
-    bg: 'bg-white/[0.02]',
+    bg: 'bg-overlay',
   },
   operator: {
     label: 'You',
@@ -893,7 +893,7 @@ function CallPanel({
                   ? 'border-danger/60 bg-danger/15 text-danger'
                   : transcribing
                     ? 'border-border bg-raised text-muted'
-                    : 'border-accent/50 bg-accent/10 text-accent hover:bg-accent/15 active:bg-accent/20',
+                    : 'border-accent/50 bg-accent/10 text-accent-strong hover:bg-accent/15 active:bg-accent/20',
               )}
               onPointerDown={startHold}
               onPointerUp={releaseHold}

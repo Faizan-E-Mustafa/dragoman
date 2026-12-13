@@ -6,7 +6,7 @@ export function BrandMark({ className }: { className?: string }) {
       aria-hidden="true"
       focusable="false"
     >
-      <rect width="32" height="32" rx="8" fill="#171b24" />
+      <rect width="32" height="32" rx="8" fill="var(--color-raised)" />
       <rect
         x="0.75"
         y="0.75"
@@ -14,7 +14,7 @@ export function BrandMark({ className }: { className?: string }) {
         height="30.5"
         rx="7.25"
         fill="none"
-        stroke="#5b8cff"
+        stroke="var(--color-accent)"
         strokeOpacity="0.3"
       />
       <circle
@@ -22,15 +22,27 @@ export function BrandMark({ className }: { className?: string }) {
         cy="16"
         r="10.5"
         fill="none"
-        stroke="#5b8cff"
+        stroke="var(--color-accent)"
         strokeOpacity="0.35"
         strokeWidth="1.4"
       />
-      <path d="M16 5.5 20.6 16H16Z" fill="#5b8cff" />
-      <path d="M16 26.5 11.4 16H16Z" fill="#5b8cff" fillOpacity="0.45" />
-      <path d="M16 5.5 11.4 16H16Z" fill="#5b8cff" fillOpacity="0.75" />
-      <path d="M16 26.5 20.6 16H16Z" fill="#5b8cff" fillOpacity="0.2" />
-      <circle cx="16" cy="16" r="1.5" fill="#0b0d12" />
+      <path d="M16 5.5 20.6 16H16Z" fill="var(--color-accent)" />
+      <path
+        d="M16 26.5 11.4 16H16Z"
+        fill="var(--color-accent)"
+        fillOpacity="0.45"
+      />
+      <path
+        d="M16 5.5 11.4 16H16Z"
+        fill="var(--color-accent)"
+        fillOpacity="0.75"
+      />
+      <path
+        d="M16 26.5 20.6 16H16Z"
+        fill="var(--color-accent)"
+        fillOpacity="0.2"
+      />
+      <circle cx="16" cy="16" r="1.5" fill="var(--color-bg)" />
     </svg>
   );
 }

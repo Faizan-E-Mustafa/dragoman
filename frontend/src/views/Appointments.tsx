@@ -186,7 +186,7 @@ export function Appointments({ onStartCall }: { onStartCall: () => void }) {
                     {rows.map((row) => (
                       <tr
                         key={row.id}
-                        className="border-b border-border/70 transition-colors last:border-0 hover:bg-white/[0.02]"
+                        className="border-b border-border/70 transition-colors last:border-0 hover:bg-overlay"
                       >
                         <td className="whitespace-nowrap px-5 py-3.5">
                           <div className="text-text">{fmt(row.start_time)}</div>

@@ -5,7 +5,7 @@ import { cn } from '../../lib/cn';
 export type BadgeTone = 'neutral' | 'accent' | 'success' | 'warn' | 'danger';
 
 const TONE: Record<BadgeTone, string> = {
-  neutral: 'border-border bg-white/5 text-muted',
+  neutral: 'border-border bg-overlay text-muted',
   accent: 'border-accent/40 bg-accent/10 text-accent-strong',
   success: 'border-success/40 bg-success/10 text-success',
   warn: 'border-warn/40 bg-warn/10 text-warn',
