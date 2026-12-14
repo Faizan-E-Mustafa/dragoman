@@ -456,19 +456,21 @@ data. Set `DRAGOMAN_CALL_RETENTION_DAYS=0` to keep calls indefinitely.
 (cd frontend && npm run build)                    # type-check + production build
 ```
 
-## Open tasks
+## Future ideas
 
-- [ ] **Real PSTN validation** — deferred. The provider-agnostic SIP path and a
+Not required for the current milestone; these are post-MVP improvements.
+
+- **Real PSTN validation** — deferred. The provider-agnostic SIP path and a
   local Asterisk rig are implemented and verified, but a Telnyx trial returned
   `SIP 503 No Routes Found` when calling a German mobile. Finish this with a paid
   account and a provider-owned number (ideally German), or another SIP provider;
   see [docs/telephony.md](docs/telephony.md). A German number for arbitrary
   business calls also needs a paid account and KYC.
-- [ ] **Voicemail / AMD** — a voicemail answers with `200 OK` and currently looks
+- **Voicemail / AMD** — a voicemail answers with `200 OK` and currently looks
   like a live call. Add answering-machine detection and a clear outcome.
-- [ ] **DTMF / IVR** — the agent can talk to a human but cannot navigate a phone
+- **DTMF / IVR** — the agent can talk to a human but cannot navigate a phone
   menu yet.
-- [ ] **`sipp` scenarios** — automate busy, no-answer and rejection tests in CI.
-- [ ] **Personal calendar integration** — push booked appointments to a real
+- **`sipp` scenarios** — automate busy, no-answer and rejection tests in CI.
+- **Personal calendar integration** — push booked appointments to a real
   calendar (Google Calendar, Cal.com, or similar) instead of only the local
   SQLite `appointments` table.
