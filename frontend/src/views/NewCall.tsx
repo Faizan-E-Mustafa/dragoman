@@ -183,6 +183,20 @@ export function NewCall({
         </div>
       )}
 
+      {healthLoaded && telephony && !telephonyActive && (
+        <div className="flex items-start gap-2.5 rounded-card border border-warn/40 bg-warn/10 px-4 py-3 text-xs leading-relaxed text-warn">
+          <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <p>
+            <strong className="font-medium">A phone trunk is ready, but calls are still local.</strong>{' '}
+            Set{' '}
+            <code className="rounded bg-bg/70 px-1 py-0.5 font-mono text-[10px]">
+              DRAGOMAN_CALLEE_MODE=telephony
+            </code>{' '}
+            and restart the app to have a real phone answer instead of your mic.
+          </p>
+        </div>
+      )}
+
       {!loadingSettings && !callerName && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-warn/40 bg-warn/10 px-4 py-3 text-xs leading-relaxed text-warn">
           <span className="flex items-start gap-2">

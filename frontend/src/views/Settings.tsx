@@ -100,7 +100,10 @@ export function Settings() {
     }
   };
 
-  const telephonyConnected = health?.telephony_implemented ?? false;
+  // A trunk can exist while calls still run locally. The badge follows the
+  // effective mode (what a call will actually do), not the trunk alone.
+  const telephonyActive = health?.callee_mode === 'telephony';
+  const trunkConfigured = health?.telephony_implemented ?? false;
   const callerId = health?.caller_id || '';
 
   return (
@@ -235,8 +238,14 @@ export function Settings() {
               <CardContent className="space-y-3 text-sm">
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-muted">Status</span>
-                  <Badge tone={telephonyConnected ? 'success' : 'neutral'}>
-                    {telephonyConnected ? 'Connected' : 'Not connected'}
+                  <Badge
+                    tone={telephonyActive ? 'success' : trunkConfigured ? 'warn' : 'neutral'}
+                  >
+                    {telephonyActive
+                      ? 'Connected'
+                      : trunkConfigured
+                        ? 'Local mode'
+                        : 'Not connected'}
                   </Badge>
                 </div>
                 <div className="flex items-center justify-between gap-3">
@@ -245,7 +254,20 @@ export function Settings() {
                     {callerId || 'Not configured'}
                   </span>
                 </div>
-                {!telephonyConnected && (
+                {!telephonyActive && trunkConfigured && (
+                  <p className="flex items-start gap-2 rounded-control border border-warn/40 bg-warn/10 px-3 py-2.5 text-xs leading-relaxed text-warn">
+                    <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                    <span>
+                      A phone trunk is configured, but calls still run in local test
+                      mode. Set{' '}
+                      <code className="rounded bg-bg/70 px-1 py-0.5 font-mono text-[10px]">
+                        DRAGOMAN_CALLEE_MODE=telephony
+                      </code>{' '}
+                      and restart the app to have a real phone answer.
+                    </span>
+                  </p>
+                )}
+                {!telephonyActive && !trunkConfigured && (
                   <p className="flex items-start gap-2 rounded-control border border-border bg-raised/50 px-3 py-2.5 text-xs leading-relaxed text-muted">
                     <Info className="mt-0.5 size-3.5 shrink-0 text-faint" aria-hidden />
                     <span>

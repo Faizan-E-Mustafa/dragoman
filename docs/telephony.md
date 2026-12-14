@@ -1,7 +1,9 @@
 # Dragoman Telephony: Concepts, Architecture, and Provider-Agnostic Plan
 
 **Status:** implemented through phase 4. Phase 5 (real PSTN with Telnyx) is
-still a manual test and is not part of the code.  
+deferred: the code is complete, but a trial account could not route German
+termination.
+
 **Last updated:** 2026-12-14  
 **Scope:** outbound calls only. Provider-agnostic first, Telnyx later.
 
@@ -49,15 +51,25 @@ a softphone, or `100` after registering a softphone (Linphone/Zoiper) to
 Asterisk at `127.0.0.1:5060` with username `100` and password `100`. The dial
 plan also routes `700` to a prompt and `800` to voicemail.
 
-### Real phone later
+### Real phone instead of local
 
 Create a stored outbound trunk in LiveKit (Telnyx, Twilio, or any SIP provider),
-then set:
+then set both values in `agent/.env.local` and restart:
 
 ```dotenv
 DRAGOMAN_CALLEE_MODE=telephony
 DRAGOMAN_SIP_TRUNK_ID=ST_...
 ```
+
+Verify the effective mode before calling:
+
+```bash
+curl -s http://127.0.0.1:8000/api/health
+```
+
+Expect `"callee_mode": "telephony"` and `"telephony_implemented": true`. An
+empty trunk ID forces local mode. To switch back, set
+`DRAGOMAN_CALLEE_MODE=local` (or clear the trunk ID) and restart.
 
 No code changes are needed. The provider lives entirely in the trunk.
 
