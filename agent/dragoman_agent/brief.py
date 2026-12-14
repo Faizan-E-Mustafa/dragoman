@@ -39,6 +39,9 @@ class CallConfig:
     # the operator (who role-plays the callee); telephony points it at the SIP
     # participant. Empty means "the first participant in the room".
     callee_identity: str = ""
+    # How the callee joins: `local` (operator role-play) or `telephony` (the
+    # agent dials a SIP participant).
+    callee_mode: str = "local"
     # Backend call id, included in dispatch metadata. Empty in console mode,
     # where there is no saved call to attach a transcript to.
     call_id: str = ""

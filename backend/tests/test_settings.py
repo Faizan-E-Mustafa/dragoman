@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+
 import pytest
 from pydantic import ValidationError
 
@@ -109,6 +111,7 @@ def test_create_call_requires_a_number_once_telephony_is_live(store, monkeypatch
         }
     )
     monkeypatch.setattr(calls, "operator_token", lambda **_kwargs: "token")
+    monkeypatch.setattr(calls, "CALLEE_MODE", "telephony")
     monkeypatch.setattr(calls, "TELEPHONY_IMPLEMENTED", True)
 
     with pytest.raises(calls.HTTPException) as error:
@@ -125,3 +128,76 @@ def test_telephony_mode_is_local_until_implemented(monkeypatch):
 
     monkeypatch.setattr(calls, "TELEPHONY_IMPLEMENTED", True)
     assert calls.effective_callee_mode() == "telephony"
+
+
+def _save_profile(store):
+    store.save_settings(
+        {
+            "caller_name": "Mustafa",
+            "timezone": "Europe/Berlin",
+            "operator_language": "en",
+            "target_language": "de",
+        }
+    )
+
+
+def test_telephony_call_binds_sip_identity_and_makes_operator_listen_only(
+    store, monkeypatch
+):
+    _save_profile(store)
+    captured: dict = {}
+
+    def fake_token(**kwargs):
+        captured.update(kwargs)
+        return "token"
+
+    monkeypatch.setattr(calls, "operator_token", fake_token)
+    monkeypatch.setattr(calls, "CALLEE_MODE", "telephony")
+    monkeypatch.setattr(calls, "TELEPHONY_IMPLEMENTED", True)
+
+    result = calls.create_call(
+        CallCreate(brief="Book a cleaning.", to_number="+49 30 123456")
+    )
+
+    assert result.callee_mode == "telephony"
+    assert captured["can_publish"] is False
+    assert captured["call_metadata"]["callee_mode"] == "telephony"
+    assert captured["call_metadata"]["callee_identity"] == f"sip-{result.call_id}"
+
+
+def test_local_mode_keeps_operator_as_callee_even_with_a_trunk(store, monkeypatch):
+    _save_profile(store)
+    captured: dict = {}
+
+    def fake_token(**kwargs):
+        captured.update(kwargs)
+        return "token"
+
+    monkeypatch.setattr(calls, "operator_token", fake_token)
+    monkeypatch.setattr(calls, "CALLEE_MODE", "local")
+    monkeypatch.setattr(calls, "TELEPHONY_IMPLEMENTED", True)
+
+    result = calls.create_call(CallCreate(brief="Book a cleaning."))
+
+    assert result.callee_mode == "local"
+    assert captured["can_publish"] is True
+    assert captured["call_metadata"]["callee_identity"] == f"operator-{result.call_id}"
+
+
+def test_end_call_deletes_the_livekit_room(store, monkeypatch):
+    _save_profile(store)
+    monkeypatch.setattr(calls, "operator_token", lambda **_kwargs: "token")
+    monkeypatch.setattr(calls, "TELEPHONY_IMPLEMENTED", False)
+    result = calls.create_call(CallCreate(brief="Book a cleaning."))
+
+    deleted: list[str] = []
+
+    async def fake_delete(room_name: str) -> None:
+        deleted.append(room_name)
+
+    monkeypatch.setattr(calls, "_delete_room", fake_delete)
+
+    ended = asyncio.run(calls.end_call(result.call_id))
+
+    assert ended["status"] == "ended"
+    assert deleted == [result.room]

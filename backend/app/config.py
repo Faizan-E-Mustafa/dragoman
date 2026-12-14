@@ -30,20 +30,22 @@ LIVEKIT_API_SECRET = os.getenv("LIVEKIT_API_SECRET", "").strip()
 AGENT_NAME = os.getenv("DRAGOMAN_AGENT_NAME", "dragoman")
 
 # How the callee joins the room. `local` means the operator's own mic is the
-# callee (role-play); `telephony` will mean a real phone participant once the
-# SIP trunk is built.
+# callee (role-play); `telephony` means a real phone participant joins as a
+# LiveKit SIP participant.
 CALLEE_MODES = ("local", "telephony")
 CALLEE_MODE = (os.getenv("DRAGOMAN_CALLEE_MODE") or "local").strip().lower()
 
-# Open task. The dashboard is built for real calls (it asks for the practice
-# number and shows the calling line), but the SIP trunk is not built yet. The
-# UI keys its "not connected" notices off this flag, so it cannot claim
-# telephony works when it does not. Flip it when the trunk lands.
-TELEPHONY_IMPLEMENTED = False
+# Provider-agnostic telephony. The app only knows the LiveKit outbound trunk
+# ID; the carrier address, credentials and caller ID live in that trunk. An
+# empty ID keeps every call in local test mode, so the app still runs without
+# any carrier account.
+SIP_TRUNK_ID = os.getenv("DRAGOMAN_SIP_TRUNK_ID", "").strip()
+SIP_NUMBER = os.getenv("DRAGOMAN_SIP_NUMBER", "").strip()
+TELEPHONY_IMPLEMENTED = bool(SIP_TRUNK_ID)
 
-# Outbound caller ID the callee sees. Supplied by the telephony trunk, never
-# typed by the operator. Empty until telephony is connected.
-CALLER_ID = os.getenv("DRAGOMAN_CALLER_ID", "").strip()
+# Outbound caller ID shown in the dashboard. The signalling caller ID is the
+# trunk's number; this is display-only and may be overridden explicitly.
+CALLER_ID = os.getenv("DRAGOMAN_CALLER_ID", "").strip() or SIP_NUMBER
 
 _db = os.getenv("DRAGOMAN_DB", "")
 DB_PATH = Path(_db) if _db else ROOT / "dragoman.db"

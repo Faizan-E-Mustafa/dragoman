@@ -42,6 +42,7 @@ CONTROL_TOPIC = "operator.control"
 INSTRUCTION_AUDIO_TOPIC = "operator.instruction.audio"
 INSTRUCTION_TEXT_TOPIC = "operator.instruction.text"
 TRANSCRIPT_TOPIC = "operator.transcript.en"
+CALL_STATUS_TOPIC = "operator.call.status"
 
 # Browsers record at 48 kHz; STT providers want 16 kHz mono. `av` resamples in
 # one step while decoding WebM/Opus, MP4/AAC, or WAV.
@@ -390,6 +391,30 @@ class ControlChannel:
         self._spawn(
             self._send(room, payload, TRANSCRIPT_TOPIC, f"transcript role={role}")
         )
+
+    async def publish_call_status(
+        self,
+        room: rtc.Room,
+        *,
+        state: str,
+        outcome: str = "",
+        detail: str = "",
+    ) -> None:
+        """Tell the dashboard what the phone leg is doing.
+
+        States are deliberately small: dialing, active, failed, ended. The
+        dashboard should never have to infer a dial failure from silence.
+        """
+        payload = json.dumps(
+            {
+                "state": state,
+                "outcome": outcome,
+                "detail": detail,
+                "ts": time.time(),
+            },
+            ensure_ascii=False,
+        )
+        await self._send(room, payload, CALL_STATUS_TOPIC, f"call status={state}")
 
     def _publish_instruction(
         self, *, text: str = "", mode: str = "say", error: str | None = None

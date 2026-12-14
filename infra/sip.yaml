@@ -1,0 +1,20 @@
+# LiveKit SIP service for the local telephony test rig.
+#
+# It bridges SIP/RTP to a local LiveKit server over Redis. No carrier and no
+# public IP are involved: the outbound trunk points at Asterisk on this host.
+#
+# Used by infra/docker-compose.telephony.yml, where SIP shares LiveKit's
+# network namespace so 127.0.0.1 reaches both Redis and LiveKit.
+
+api_key: devkey
+api_secret: secret
+ws_url: ws://127.0.0.1:7880
+
+redis:
+  address: redis:6379
+
+# Keep these ranges disjoint from Asterisk's (10100-10199) and LiveKit RTC's.
+sip_port: 5062
+rtp_port: 10000-10099
+use_external_ip: false
+health_port: 8092

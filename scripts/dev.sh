@@ -46,6 +46,7 @@ have() {
 }
 
 PROFILE="${DRAGOMAN_PROFILE:-}"
+NO_LIVEKIT="${DRAGOMAN_NO_LIVEKIT:-0}"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --profile)
@@ -53,11 +54,16 @@ while [[ $# -gt 0 ]]; do
       PROFILE="$2"; shift 2 ;;
     --profile=*)
       PROFILE="${1#*=}"; shift ;;
+    --no-livekit)
+      NO_LIVEKIT=1; shift ;;
     -h|--help)
       cat <<'EOF'
 Usage:
   scripts/dev.sh --profile cloud       # LiveKit Cloud + LiveKit Inference
   scripts/dev.sh --profile selfhosted  # own LiveKit + Deepgram + OpenRouter
+  scripts/dev.sh --no-livekit          # do not start a local LiveKit server
+                                       # (use when another server, e.g. the
+                                       # telephony rig, already runs on 7880)
 
 The profile can also come from DRAGOMAN_PROFILE in agent/.env.local.
 EOF
@@ -110,6 +116,7 @@ else
         || "$LIVEKIT_URL_VALUE" == wss://127.0.0.1* ]]; then
     # Local server: start the bundled binary, fall back to LiveKit's dev keys.
     START_LIVEKIT=1
+    [[ "$NO_LIVEKIT" == "1" ]] && START_LIVEKIT=0
     export LIVEKIT_URL="${LIVEKIT_URL_VALUE:-ws://localhost:7880}"
     export LIVEKIT_API_KEY="${LIVEKIT_API_KEY:-$(env_value LIVEKIT_API_KEY)}"
     export LIVEKIT_API_SECRET="${LIVEKIT_API_SECRET:-$(env_value LIVEKIT_API_SECRET)}"

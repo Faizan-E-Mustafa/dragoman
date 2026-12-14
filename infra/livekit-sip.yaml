@@ -1,0 +1,29 @@
+# Local LiveKit server for the telephony Docker rig.
+#
+# Unlike infra/livekit.yaml, this config points at the compose Redis service
+# because the livekit/sip service talks to the server over Redis. The RTC and
+# SIP RTP port ranges are deliberately disjoint:
+#
+#   LiveKit RTC   50000-50100/UDP
+#   LiveKit SIP   10000-10099/UDP
+#   Asterisk      10100-10199/UDP
+#
+# infra/docker-compose.telephony.yml starts this for you. For a native local
+# server without SIP, use infra/livekit.yaml instead.
+
+port: 7880
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 50100
+  use_external_ip: false
+
+redis:
+  address: redis:6379
+
+keys:
+  # Dev-only credentials. Do NOT reuse these anywhere real.
+  devkey: secret
+
+logging:
+  level: info

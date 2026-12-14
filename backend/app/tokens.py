@@ -15,7 +15,13 @@ from livekit import api
 from .config import AGENT_NAME, LIVEKIT_API_KEY, LIVEKIT_API_SECRET
 
 
-def operator_token(*, room: str, identity: str, call_metadata: dict) -> str:
+def operator_token(
+    *,
+    room: str,
+    identity: str,
+    call_metadata: dict,
+    can_publish: bool = True,
+) -> str:
     token = (
         api.AccessToken(LIVEKIT_API_KEY, LIVEKIT_API_SECRET)
         .with_identity(identity)
@@ -24,7 +30,7 @@ def operator_token(*, room: str, identity: str, call_metadata: dict) -> str:
             api.VideoGrants(
                 room_join=True,
                 room=room,
-                can_publish=True,
+                can_publish=can_publish,
                 can_subscribe=True,
                 can_publish_data=True,
             )

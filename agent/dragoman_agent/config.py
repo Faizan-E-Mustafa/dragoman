@@ -76,6 +76,33 @@ INFERENCE_TRANSLATION_MODEL = os.getenv(
 # The backend dispatches the agent under this name (explicit dispatch).
 AGENT_NAME = os.getenv("DRAGOMAN_AGENT_NAME", "dragoman")
 
+# Provider-agnostic telephony. The agent only needs the LiveKit outbound trunk
+# ID; carrier address and credentials live inside that trunk. Empty means
+# telephony is disabled and calls stay in local test mode.
+SIP_TRUNK_ID = os.getenv("DRAGOMAN_SIP_TRUNK_ID", "").strip()
+SIP_NUMBER = os.getenv("DRAGOMAN_SIP_NUMBER", "").strip()
+
+
+def _int_env(name: str, default: int) -> int:
+    raw = (os.getenv(name) or "").strip()
+    if not raw:
+        return default
+    try:
+        return int(raw)
+    except ValueError:
+        return default
+
+
+# LiveKit caps ringing_timeout at 80 seconds. Keep a sane default that leaves
+# room for carrier signalling.
+SIP_RINGING_TIMEOUT_S = min(
+    80, max(1, _int_env("DRAGOMAN_SIP_RINGING_TIMEOUT_S", 45))
+)
+# 0 disables the explicit cap.
+SIP_MAX_CALL_DURATION_S = max(
+    0, _int_env("DRAGOMAN_SIP_MAX_CALL_DURATION_S", 0)
+)
+
 # Shared SQLite file. Absolute, or relative to the repository root.
 _db = os.getenv("DRAGOMAN_DB", "")
 DB_PATH = Path(_db) if _db else ROOT / "dragoman.db"

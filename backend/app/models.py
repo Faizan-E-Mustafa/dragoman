@@ -50,8 +50,8 @@ class CallCreate(BaseModel):
     """The parts of a call that change each time.
 
     Settings supply the caller's name, timezone and languages. The practice
-    number is per call (telephony will dial it); it is optional while calls run
-    in local test mode.
+    number is per call (telephony dials it); it is optional while calls run in
+    local test mode.
     """
 
     brief: str = Field(

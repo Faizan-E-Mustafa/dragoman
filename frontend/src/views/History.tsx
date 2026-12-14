@@ -41,6 +41,8 @@ function statusTone(status: string): BadgeTone {
 function statusLabel(status: string) {
   if (status === 'active') return 'Live';
   if (status === 'ready') return 'Ready';
+  if (status === 'dialing') return 'Dialing';
+  if (status === 'failed') return 'Failed';
   if (status === 'ended') return 'Ended';
   return status;
 }

@@ -39,12 +39,13 @@ import { TranscriptLineView } from '../components/TranscriptLineView';
 import { useToast } from '../components/ui/Toast';
 import { cn } from '../lib/cn';
 import { endCall } from '../lib/api';
-import type { CallToken, TranscriptLine } from '../lib/types';
+import type { CallStatusEvent, CallToken, TranscriptLine } from '../lib/types';
 
 const TRANSCRIPT_TOPIC = 'operator.transcript.en';
 const CONTROL_TOPIC = 'operator.control';
 const INSTRUCTION_AUDIO_TOPIC = 'operator.instruction.audio';
 const INSTRUCTION_TEXT_TOPIC = 'operator.instruction.text';
+const CALL_STATUS_TOPIC = 'operator.call.status';
 
 /** Long enough for a sentence, short enough that a stuck key cannot run forever. */
 const MAX_RECORD_MS = 20_000;
@@ -99,7 +100,9 @@ export function LiveCall({
       serverUrl={call.url}
       token={call.token}
       connect
-      audio
+      // In telephony the operator is listen-only. Publishing the browser mic
+      // here would put the operator's voice into the phone call.
+      audio={call.callee_mode !== 'telephony'}
       video={false}
       onDisconnected={onEnded}
     >
@@ -167,11 +170,13 @@ function CallPanel({
   const room = useRoomContext();
   const connectionState = useConnectionState();
   const calleeMode = call.callee_mode ?? 'local';
+  const listenOnly = calleeMode === 'telephony';
   const toast = useToast();
 
   const [lines, setLines] = useState<DisplayLine[]>([]);
   const [input, setInput] = useState('');
   const [micOn, setMicOn] = useState(true);
+  const [callStatus, setCallStatus] = useState<CallStatusEvent | null>(null);
   const [agentReady, setAgentReady] = useState(false);
   const [agentSpeaking, setAgentSpeaking] = useState(false);
   const [instructionMode, setInstructionMode] = useState<InstructionMode>('say');
@@ -309,6 +314,23 @@ function CallPanel({
     room.registerTextStreamHandler(TRANSCRIPT_TOPIC, handler);
     return () => room.unregisterTextStreamHandler(TRANSCRIPT_TOPIC);
   }, [room]);
+
+  // Dial lifecycle from the agent. A failed dial must be visible, not silent.
+  useEffect(() => {
+    const handler = async (reader: TextStreamReader) => {
+      try {
+        const data = JSON.parse(await reader.readAll()) as CallStatusEvent;
+        setCallStatus(data);
+        if (data.state === 'failed') {
+          notifyError(data.detail || 'The call could not be connected.');
+        }
+      } catch {
+        /* ignore malformed frames */
+      }
+    };
+    room.registerTextStreamHandler(CALL_STATUS_TOPIC, handler);
+    return () => room.unregisterTextStreamHandler(CALL_STATUS_TOPIC);
+  }, [room, notifyError]);
 
   // The agent echoes what it heard from a spoken instruction, or an error.
   useEffect(() => {
@@ -620,13 +642,26 @@ function CallPanel({
     await room.disconnect();
   };
 
-  const statusTone: StatusTone = ended
-    ? 'idle'
+  const dialFailed = callStatus?.state === 'failed';
+  const dialing = callStatus?.state === 'dialing';
+  const statusTone: StatusTone = ended || dialFailed
+    ? dialFailed
+      ? 'danger'
+      : 'idle'
     : connectionState === ConnectionState.Connected
       ? 'ok'
       : connectionState === ConnectionState.Disconnected
         ? 'danger'
         : 'warn';
+  const callStateLabel = dialFailed
+    ? 'Call failed'
+    : ended
+      ? 'Call ended'
+      : dialing
+        ? 'Dialing…'
+        : listenOnly && callStatus?.state === 'active'
+          ? 'In call'
+          : connectionState;
 
   const duration =
     endedAt !== null
@@ -671,7 +706,7 @@ function CallPanel({
             <span className="inline-flex items-center gap-1.5">
               <StatusDot tone={statusTone} pulse={!ended && agentSpeaking} />
               <span className={!ended ? 'capitalize' : undefined}>
-                {ended ? 'Call ended' : connectionState}
+                {callStateLabel}
               </span>
             </span>
             <span className="text-faint">·</span>
@@ -686,21 +721,28 @@ function CallPanel({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={toggleMic}
-            disabled={recording || ended}
-            aria-pressed={micOn}
-            className={!micOn ? 'text-warn' : undefined}
-          >
-            {micOn ? (
-              <Mic className="size-3.5" aria-hidden />
-            ) : (
+          {listenOnly ? (
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-control border border-border bg-raised px-2.5 text-xs text-muted">
               <MicOff className="size-3.5" aria-hidden />
-            )}
-            {micOn ? 'Mic on' : 'Mic off'}
-          </Button>
+              Listen only
+            </span>
+          ) : (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={toggleMic}
+              disabled={recording || ended}
+              aria-pressed={micOn}
+              className={!micOn ? 'text-warn' : undefined}
+            >
+              {micOn ? (
+                <Mic className="size-3.5" aria-hidden />
+              ) : (
+                <MicOff className="size-3.5" aria-hidden />
+              )}
+              {micOn ? 'Mic on' : 'Mic off'}
+            </Button>
+          )}
           {ended ? (
             <Button variant="primary" size="sm" onClick={onNewCall}>
               <Plus className="size-3.5" aria-hidden />
@@ -720,9 +762,28 @@ function CallPanel({
           <Info className="mt-0.5 size-3.5 shrink-0 text-faint" aria-hidden />
           {calleeMode === 'telephony' ? (
             <p>
-              <strong className="font-medium text-text">Telephony.</strong> The receptionist is
-              a real phone participant and hears only the agent. Hold{' '}
-              <em>Talk</em> to steer it; your voice never reaches the receptionist.
+              <strong className="font-medium text-text">Telephony.</strong>{' '}
+              {dialFailed ? (
+                <>
+                  The call failed
+                  {callStatus?.detail ? `: ${callStatus.detail}` : ''}. You can try
+                  again from New call.
+                </>
+              ) : dialing ? (
+                <>Dialing {call.to_number || 'the practice'} — the phone is ringing.</>
+              ) : callStatus?.state === 'active' ? (
+                <>
+                  Connected. The receptionist is a real phone participant and hears
+                  only the agent. Hold <em>Talk</em> to steer it; your voice never
+                  reaches the receptionist.
+                </>
+              ) : (
+                <>
+                  The receptionist is a real phone participant and hears only the
+                  agent. Hold <em>Talk</em> to steer it; your voice never reaches the
+                  receptionist.
+                </>
+              )}
             </p>
           ) : (
             <p>
@@ -927,10 +988,15 @@ function CallPanel({
                 <PhoneOff className="size-4" aria-hidden />
               </div>
               <div>
-                <p className="text-sm font-medium text-text">Call ended</p>
+                <p className="text-sm font-medium text-text">
+                  {dialFailed ? 'Call failed' : 'Call ended'}
+                </p>
                 <p className="text-xs text-muted">
-                  {duration ? `${duration} · ` : ''}
-                  {lines.length} transcript {lines.length === 1 ? 'line' : 'lines'}
+                  {dialFailed && callStatus?.detail
+                    ? callStatus.detail
+                    : `${duration ? `${duration} · ` : ''}${lines.length} transcript ${
+                        lines.length === 1 ? 'line' : 'lines'
+                      }`}
                 </p>
               </div>
             </div>

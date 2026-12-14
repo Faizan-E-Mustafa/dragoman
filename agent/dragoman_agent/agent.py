@@ -28,7 +28,7 @@ from livekit.agents.beta import EndCallTool
 from livekit.agents.voice.room_io import RoomOptions
 from livekit.plugins import silero
 
-from . import callstore, config
+from . import callstore, config, dialer
 from .brief import (
     CallConfig,
     build_greeting_instructions,
@@ -121,6 +121,49 @@ async def dragoman_agent(ctx: JobContext) -> None:
     control.register(ctx.room)
 
     await ctx.connect()
+
+    telephony = cfg.callee_mode == "telephony"
+    callee_identity = cfg.callee_identity
+
+    if telephony:
+        # The phone leg is the call. Wait for it to answer before starting the
+        # session, so the greeting is never spoken into a ringing line.
+        if call_id:
+            try:
+                await asyncio.to_thread(
+                    callstore.mark_call_dialing, config.DB_PATH, call_id
+                )
+            except Exception:  # noqa: BLE001
+                logger.exception("failed to mark call %s dialing", call_id)
+        await control.publish_call_status(ctx.room, state="dialing")
+
+        result = await dialer.dial_callee(ctx, cfg)
+        if not result.ok:
+            await control.publish_call_status(
+                ctx.room,
+                state="failed",
+                outcome=result.outcome,
+                detail=result.detail,
+            )
+            if call_id:
+                try:
+                    await asyncio.to_thread(
+                        callstore.mark_call_failed,
+                        config.DB_PATH,
+                        call_id,
+                        result.outcome,
+                    )
+                except Exception:  # noqa: BLE001
+                    logger.exception("failed to mark call %s failed", call_id)
+            # Drop the operator and any half-created SIP participant. The
+            # dashboard sees the failed status and returns to a clean state.
+            await asyncio.sleep(0.25)
+            await ctx.delete_room()
+            return
+
+        callee_identity = result.identity
+        await control.publish_call_status(ctx.room, state="active")
+
     if call_id:
         try:
             await asyncio.to_thread(
@@ -147,6 +190,14 @@ async def dragoman_agent(ctx: JobContext) -> None:
     )
 
     control.attach(session)
+
+    if telephony:
+        @ctx.room.on("participant_disconnected")
+        def _on_participant_disconnected(participant) -> None:
+            if participant.identity != callee_identity:
+                return
+            logger.info("SIP callee disconnected; ending the session")
+            session.shutdown()
 
     translator = build_translator()
 
@@ -212,16 +263,24 @@ async def dragoman_agent(ctx: JobContext) -> None:
             except Exception:  # noqa: BLE001
                 logger.exception("failed to mark call %s ended", call_id)
 
+        if telephony:
+            # Marking the row ended does not drop the phone leg. Deleting the
+            # room disconnects the SIP participant and sends BYE to the carrier.
+            try:
+                await ctx.delete_room()
+            except Exception:  # noqa: BLE001
+                logger.exception("failed to delete telephony room %s", ctx.room.name)
+
     ctx.add_shutdown_callback(_on_shutdown)
 
     # Bind the agent's ears to the callee, not just "whoever joined first".
     # Local testing points this at the operator (who role-plays the callee);
-    # telephony will point it at the SIP participant. Without it, the operator
+    # telephony points it at the SIP participant. Without it, the operator
     # would win the race and the agent would never hear the real callee.
     start_kwargs = {}
-    if cfg.callee_identity:
+    if callee_identity:
         start_kwargs["room_options"] = RoomOptions(
-            participant_identity=cfg.callee_identity
+            participant_identity=callee_identity
         )
 
     await session.start(

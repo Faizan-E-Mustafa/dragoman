@@ -70,6 +70,7 @@ export function NewCall({
   const briefValid = brief.trim().length >= 3;
   const callerName = settings?.caller_name?.trim() ?? '';
   const telephony = health?.telephony_implemented ?? false;
+  const telephonyActive = health?.callee_mode === 'telephony';
   const callerId = health?.caller_id || '';
   const targetLanguage = settings?.target_language ?? 'de';
   const operatorLanguage = settings?.operator_language ?? 'en';
@@ -78,8 +79,8 @@ export function NewCall({
   const operatorLabel =
     LANGS.find((l) => l.code === operatorLanguage)?.label ?? operatorLanguage;
 
-  // The number is only needed once telephony can actually dial it.
-  const numberValid = !telephony || toNumber.trim().length > 0;
+  // The number is only needed when the active mode actually dials it.
+  const numberValid = !telephonyActive || toNumber.trim().length > 0;
   const canStart = briefValid && !!callerName && numberValid && !busy;
 
   const submit = async () => {
@@ -263,9 +264,9 @@ export function NewCall({
               <Field
                 label="Practice phone"
                 htmlFor="to-number"
-                hint={telephony ? undefined : 'Optional until telephony is connected'}
+                hint={telephonyActive ? undefined : 'Optional until telephony is connected'}
                 error={
-                  telephony && !toNumber.trim()
+                  telephonyActive && !toNumber.trim()
                     ? 'A number is required to dial the business.'
                     : null
                 }
@@ -285,11 +286,11 @@ export function NewCall({
                     Calling from
                   </div>
                   <div className="truncate text-sm text-text">
-                    {telephony ? callerId || 'Not configured' : 'Not connected'}
+                    {telephonyActive ? callerId || 'Not configured' : 'Not connected'}
                   </div>
                 </div>
-                <Badge tone={telephony ? 'success' : 'neutral'}>
-                  {telephony ? 'Telephony' : 'Local test'}
+                <Badge tone={telephonyActive ? 'success' : 'neutral'}>
+                  {telephonyActive ? 'Telephony' : 'Local test'}
                 </Badge>
               </div>
             </CardContent>
@@ -331,7 +332,7 @@ export function NewCall({
               in <strong className="font-medium">{targetLabel}</strong>.
             </p>
             <p className="mt-0.5 text-xs text-faint">
-              {telephony
+              {telephonyActive
                 ? `You will read the transcript in ${operatorLabel}. You can steer the agent once it is live.`
                 : 'Local test: your mic plays the receptionist. You can steer the agent once it is live.'}
             </p>

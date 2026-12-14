@@ -1,0 +1,68 @@
+# Local telephony test rig: no carrier, no PSTN.
+#
+#   Redis ── LiveKit server ── LiveKit SIP ── Asterisk ── softphone
+#
+# The SIP service and Asterisk share LiveKit's network namespace
+# (`network_mode: service:livekit`). That makes 127.0.0.1 work between them on
+# both native Linux and Docker Desktop/WSL, while the published ports expose
+# the same services to the dashboard and the softphone on the host.
+#
+# Do not run this together with `scripts/dev.sh` starting its own
+# livekit-server; use:
+#
+#   ./scripts/telephony-dev.sh
+#
+# Ports published on the host:
+#   7880/7881        LiveKit signaling / RTC TCP
+#   50000-50100/udp  LiveKit RTC
+#   5062/udp,tcp     LiveKit SIP
+#   10000-10099/udp  LiveKit SIP RTP
+#   5060/udp,tcp     Asterisk SIP
+#   10100-10199/udp  Asterisk RTP
+#
+# The Asterisk image is a community build; pin a different tag if you prefer.
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--bind", "0.0.0.0", "--port", "6379"]
+
+  livekit:
+    image: livekit/livekit-server:latest
+    # node-ip is what the browser is told to send media to. The published UDP
+    # range forwards those packets into this container's namespace.
+    command: ["--config", "/etc/livekit.yaml", "--node-ip", "127.0.0.1"]
+    volumes:
+      - ./livekit-sip.yaml:/etc/livekit.yaml:ro
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "50000-50100:50000-50100/udp"
+      # SIP and Asterisk share this namespace, so their ports are published
+      # here too.
+      - "5062:5062/udp"
+      - "5062:5062/tcp"
+      - "10000-10099:10000-10099/udp"
+      - "5060:5060/udp"
+      - "5060:5060/tcp"
+      - "10100-10199:10100-10199/udp"
+    depends_on:
+      - redis
+
+  sip:
+    image: livekit/sip:latest
+    network_mode: "service:livekit"
+    volumes:
+      - ./sip.yaml:/sip/config.yaml:ro
+    depends_on:
+      - redis
+      - livekit
+
+  asterisk:
+    image: andrius/asterisk:22
+    network_mode: "service:livekit"
+    volumes:
+      - ./asterisk:/etc/asterisk:ro
+    depends_on:
+      - redis
+      - livekit

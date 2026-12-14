@@ -8,9 +8,11 @@ calling on your behalf, asks when they have availability, agrees a time in
 German (or the other way round), and saves the booking. You follow the call in a
 live English transcript and can correct the agent mid-call by speaking or typing.
 
-Calls currently run in **local test mode**, where your microphone plays the
-receptionist. The dashboard already asks for the practice number and shows the
-calling line, but telephony is not connected yet.
+Calls can run in **local test mode**, where your microphone plays the
+receptionist, or as a real outbound phone call through any LiveKit SIP trunk.
+The provider is intentionally pluggable: the app only needs a trunk ID, so you
+can test with a local Asterisk rig and add Telnyx (or Twilio, sipgate, etc.)
+later without code changes. See [docs/telephony.md](docs/telephony.md).
 
 [![Watch the recorded Dragoman call](video/dragoman-thumbnail.png)](https://github.com/Faizan-E-Mustafa/dragoman/raw/main/video/dragoman-linkedin-v2.mp4)
 
@@ -202,11 +204,14 @@ The dashboard does not need to be running.
 
 The live panel shows the callee mode:
 
-- **Local test** (the only working mode) — you are the receptionist.
-- **Telephony** (open task) — a real person would answer the phone. You observe
-  and direct; the callee hears only the agent. The switch is wired
-  (`DRAGOMAN_CALLEE_MODE=telephony`), but the SIP trunk is not built, so the
-  backend forces local mode until it is.
+- **Local test** — you are the receptionist. This needs no carrier and remains
+  the default.
+- **Telephony** — a real phone answers. You observe and direct; the callee
+  hears only the agent. Set `DRAGOMAN_CALLEE_MODE=telephony` and
+  `DRAGOMAN_SIP_TRUNK_ID` to enable it. Without a trunk ID the backend keeps
+  calls local. For a no-carrier end-to-end rig, run
+  `./scripts/telephony-dev.sh` and use `600` (echo test) or `100` (registered
+  softphone) as the practice number.
 
 Microphone capture needs a secure context: `localhost` (as served by Vite) or
 HTTPS. Opening the dashboard over plain HTTP from another machine blocks both
@@ -240,6 +245,41 @@ That script needs `video/out/`, `video/audio/` and the demo call in
 
 The two video cuts are linked at the top of this README. `video/README.md`
 covers how they are built.
+
+## Telephony
+
+Dragoman dials through LiveKit SIP, so the carrier is replaceable. The only
+provider-specific value is a **stored outbound trunk ID** configured in LiveKit.
+The full architecture, SIP/RTP explanation, failure modes and test plan are in
+[docs/telephony.md](docs/telephony.md).
+
+### Local SIP rig (no carrier)
+
+On Linux with Docker Compose:
+
+```bash
+./scripts/telephony-dev.sh
+```
+
+It starts Redis, LiveKit, LiveKit SIP and Asterisk, creates a local outbound
+trunk, and runs the normal dashboard stack. In **New call**, use `600` for the
+echo test (no softphone needed) or `100` after registering a softphone
+(Linphone/Zoiper) to Asterisk at `127.0.0.1:5060` with username `100` /
+password `100`. The dial plan also has `700` for a prompt and `800` for
+voicemail.
+
+### Real phone later
+
+Create an outbound trunk in LiveKit for any SIP provider and set:
+
+```dotenv
+DRAGOMAN_CALLEE_MODE=telephony
+DRAGOMAN_SIP_TRUNK_ID=ST_...
+```
+
+No provider SDK or code change is involved. The agent waits for the answer,
+binds its session to the SIP participant, reports busy/no-answer/trunk failures
+to the dashboard, and deletes the room on hang-up so the phone leg drops.
 
 ## Console mode (optional)
 
@@ -284,8 +324,9 @@ frontend/     React + Vite operator dashboard
     views/          New call, Live, History, Appointments, Settings, DemoCall
     components/     UI primitives and transcript line
     lib/            API client, types, formatting
-infra/        livekit.yaml, plus the local livekit-server binary (gitignored)
-scripts/      dev.sh, smoke_call.py, and video/ (capture, voice, cut, demo assets)
+infra/        LiveKit configs, Asterisk test PBX, telephony docker-compose
+scripts/      dev.sh, telephony-dev.sh, create_local_trunk.py, smoke_call.py, video/
+docs/         telephony architecture and local-rig guide
 video/        the recorded cuts, captions and thumbnail
 ```
 
@@ -310,8 +351,12 @@ backend loads the same file, so keys live in one place.
 | `DEEPGRAM_TTS_VOICE_DE` / `_EN` | `aura-2-viktoria-de` / `aura-2-andromeda-en` | Aura-2 voices |
 | `DRAGOMAN_DB` | `dragoman.db` | Shared SQLite file |
 | `DRAGOMAN_CALL_RETENTION_DAYS` | `7` | Transcript retention (`0` keeps them) |
-| `DRAGOMAN_CALLEE_MODE` | `local` | `local` or `telephony` (forced local until the trunk exists) |
-| `DRAGOMAN_CALLER_ID` | empty | Calling line, supplied by the telephony trunk |
+| `DRAGOMAN_CALLEE_MODE` | `local` | `local`, or `telephony` when a trunk is configured |
+| `DRAGOMAN_SIP_TRUNK_ID` | empty | LiveKit stored outbound trunk ID; empty keeps local mode |
+| `DRAGOMAN_SIP_NUMBER` | empty | Optional caller ID override for the SIP dial |
+| `DRAGOMAN_SIP_RINGING_TIMEOUT_S` | `45` | Ring timeout in seconds (capped at 80) |
+| `DRAGOMAN_SIP_MAX_CALL_DURATION_S` | `0` | Optional hard call cap; `0` disables it |
+| `DRAGOMAN_CALLER_ID` | empty | Calling line shown in the dashboard, supplied by the trunk |
 | `DRAGOMAN_AGENT_NAME` | `dragoman` | Agent dispatch name |
 | `DRAGOMAN_CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Allowed dashboard origins |
 
@@ -338,8 +383,11 @@ data. Set `DRAGOMAN_CALL_RETENTION_DAYS=0` to keep calls indefinitely.
   API); the agent reads it from job context. No shared global state.
 - **The agent listens to a named callee.** Dispatch metadata also carries
   `callee_identity`, so the session binds to the intended participant instead of
-  whoever joined the room first. Locally it points at you; telephony will point
-  it at the SIP participant.
+  whoever joined the room first. Locally it points at you; telephony points it
+  at the SIP participant.
+- **The provider is only a trunk.** Dragoman never imports a carrier SDK. The
+  agent asks LiveKit SIP to create a participant; the trunk ID is the whole
+  provider boundary.
 - **Voice instructions use a second speech-to-text model.** The session's main
   model is streaming the receptionist in the call language, so your clips are
   transcribed separately in your language.
@@ -359,11 +407,15 @@ data. Set `DRAGOMAN_CALL_RETENTION_DAYS=0` to keep calls indefinitely.
 
 ## Open tasks
 
-- [ ] **Telephony** — add a SIP trunk and a German number (for example LiveKit
-  SIP + Telnyx), dial with `CreateSIPParticipant`, wait for the callee to join,
-  handle no answer / busy / voicemail / mid-call disconnects, and flip
-  `TELEPHONY_IMPLEMENTED`. A German number requires identity and address
-  verification (KYC).
+- [ ] **Real PSTN validation** — the provider-agnostic SIP path and a local
+  Asterisk rig are implemented. Next: create a trial trunk (for example Telnyx),
+  call your own phone, and verify carrier audio, caller ID and latency. A German
+  number for arbitrary business calls needs a paid account and KYC.
+- [ ] **Voicemail / AMD** — a voicemail answers with `200 OK` and currently looks
+  like a live call. Add answering-machine detection and a clear outcome.
+- [ ] **DTMF / IVR** — the agent can talk to a human but cannot navigate a phone
+  menu yet.
+- [ ] **`sipp` scenarios** — automate busy, no-answer and rejection tests in CI.
 - [ ] **Personal calendar integration** — push booked appointments to a real
   calendar (Google Calendar, Cal.com, or similar) instead of only the local
   SQLite `appointments` table.

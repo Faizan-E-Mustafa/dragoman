@@ -90,6 +90,28 @@ def test_call_status_moves_from_ready_to_ended(tmp_path):
     assert ended_at
 
 
+def test_failed_call_is_not_overwritten_by_shutdown(tmp_path):
+    db_path = tmp_path / "calls.db"
+    with sqlite3.connect(db_path) as conn:
+        conn.execute(
+            "CREATE TABLE calls (id TEXT PRIMARY KEY, status TEXT NOT NULL, "
+            "outcome TEXT, ended_at TEXT)"
+        )
+        conn.execute("INSERT INTO calls VALUES ('call-1', 'dialing', NULL, NULL)")
+
+    callstore.mark_call_failed(db_path, "call-1", "busy")
+    callstore.mark_call_ended(db_path, "call-1")
+
+    with sqlite3.connect(db_path) as conn:
+        status, outcome, ended_at = conn.execute(
+            "SELECT status, outcome, ended_at FROM calls WHERE id = 'call-1'"
+        ).fetchone()
+
+    assert status == "failed"
+    assert outcome == "busy"
+    assert ended_at
+
+
 class _Reader:
     def __init__(self, text: str) -> None:
         self._text = text

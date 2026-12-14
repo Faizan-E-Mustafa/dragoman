@@ -1,5 +1,15 @@
 export type CalleeMode = 'local' | 'telephony';
 
+/** Lifecycle of the phone leg, published by the agent on `operator.call.status`. */
+export type CallState = 'dialing' | 'active' | 'failed' | 'ended';
+
+export interface CallStatusEvent {
+  state: CallState;
+  outcome?: string;
+  detail?: string;
+  ts?: number;
+}
+
 export interface OperatorSettings {
   caller_name: string;
   timezone: string;
