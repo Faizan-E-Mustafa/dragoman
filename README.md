@@ -458,10 +458,12 @@ data. Set `DRAGOMAN_CALL_RETENTION_DAYS=0` to keep calls indefinitely.
 
 ## Open tasks
 
-- [ ] **Real PSTN validation** — the provider-agnostic SIP path and a local
-  Asterisk rig are implemented. Next: create a trial trunk (for example Telnyx),
-  call your own phone, and verify carrier audio, caller ID and latency. A German
-  number for arbitrary business calls needs a paid account and KYC.
+- [ ] **Real PSTN validation** — deferred. The provider-agnostic SIP path and a
+  local Asterisk rig are implemented and verified, but a Telnyx trial returned
+  `SIP 503 No Routes Found` when calling a German mobile. Finish this with a paid
+  account and a provider-owned number (ideally German), or another SIP provider;
+  see [docs/telephony.md](docs/telephony.md). A German number for arbitrary
+  business calls also needs a paid account and KYC.
 - [ ] **Voicemail / AMD** — a voicemail answers with `200 OK` and currently looks
   like a live call. Add answering-machine detection and a clear outcome.
 - [ ] **DTMF / IVR** — the agent can talk to a human but cannot navigate a phone
