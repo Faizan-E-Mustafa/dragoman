@@ -17,9 +17,11 @@ later without code changes. To switch from your mic to a real phone, follow
 [Telephony](#telephony-call-a-real-phone-instead-of-local); the background is
 in [docs/telephony.md](docs/telephony.md).
 
-[![Watch the recorded Dragoman call](video/dragoman-thumbnail.png)](https://github.com/Faizan-E-Mustafa/dragoman/raw/main/video/dragoman-linkedin-v2.mp4)
+<div align="center">
+  <video src="https://github.com/user-attachments/assets/6756d5ed-4805-49f0-9867-f5c43e776f8a" controls width="100%"></video>
+</div>
 
-**▶ Watch the recorded call:** [16:9 video](https://github.com/Faizan-E-Mustafa/dragoman/raw/main/video/dragoman-linkedin-v2.mp4) · [9:16 video](https://github.com/Faizan-E-Mustafa/dragoman/raw/main/video/dragoman-telephony-9x16.mp4)
+**Download:** [16:9 video](https://github.com/Faizan-E-Mustafa/dragoman/raw/main/video/dragoman-linkedin-v2.mp4) · [9:16 video](https://github.com/Faizan-E-Mustafa/dragoman/raw/main/video/dragoman-telephony-9x16.mp4)
 
 ## How it works
 
