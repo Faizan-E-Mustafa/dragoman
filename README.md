@@ -475,3 +475,7 @@ Not required for the current milestone; these are post-MVP improvements.
 - **Personal calendar integration** — push booked appointments to a real
   calendar (Google Calendar, Cal.com, or similar) instead of only the local
   SQLite `appointments` table.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
