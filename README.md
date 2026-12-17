@@ -1,12 +1,13 @@
 # Dragoman
 
-An AI voice agent that makes a phone call **in a language you did not write in**.
+An AI voice agent that books appointments by phone in German while you write,
+read and direct the call in English.
 
 You write what you want in English — for example, *book a dentist appointment in
 Berlin*. The agent calls the dental practice as the caller: it says it is an AI
 calling on your behalf, asks when they have availability, agrees a time in
-German (or the other way round), and saves the booking. You follow the call in a
-live English transcript and can correct the agent mid-call by speaking or typing.
+German, and saves the booking. You follow the call in a live English transcript
+and can correct the agent mid-call by speaking or typing.
 
 Calls can run in **local test mode**, where your microphone plays the
 receptionist, or as a real outbound phone call through any LiveKit SIP trunk.
