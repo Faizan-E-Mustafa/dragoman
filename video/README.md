@@ -4,8 +4,8 @@ Two cuts of the same captured call. No human microphone is used.
 
 | File | Format | Length | Use |
 |---|---|---|---|
-| `video/dragoman-linkedin-v2.mp4` | 1920x1080 | 79 s | Desktop / LinkedIn |
-| `video/dragoman-telephony-9x16.mp4` | 1080x1920 | 79 s | Phone, Stories, Shorts |
+| `video/dragoman-linkedin-v2.mp4` | 1920x1080 | 80 s | Desktop / LinkedIn |
+| `video/dragoman-telephony-9x16.mp4` | 1080x1920 | 80 s | Phone, Stories, Shorts |
 
 Each has a matching `.srt`; `video/dragoman-thumbnail.png` is the hook card.
 

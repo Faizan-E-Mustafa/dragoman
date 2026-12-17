@@ -369,7 +369,7 @@ def build_widescreen() -> None:
     card_clip(CARDS / "brief-16x9.png", "n2", 5.8, brief, (1920, 1080))
     card_clip(CARDS / "background.png", "n7", 7.2, bg, (1920, 1080))
     card_clip(CARDS / "booked-16x9.png", "n5", 4.0, booked, (1920, 1080))
-    card_clip(CARDS / "end-16x9.png", "n6", 4.2, end, (1920, 1080), fade_out=True)
+    card_clip(CARDS / "end-16x9.png", "n6", 5.0, end, (1920, 1080), fade_out=True)
 
     final = ROOT / "video" / "dragoman-linkedin-v2.mp4"
     concat([hook, brief, bg, call_final, booked, end], final)
@@ -382,8 +382,8 @@ def build_widescreen() -> None:
         *[(s + offset, e + offset, sp, t) for s, e, sp, t in C3],
         (offset + total + 0.2, offset + total + 3.60, "NARRATOR",
          "It confirms the time,\\Nand saves the booking to your dashboard."),
-        (offset + total + 4.2, offset + total + 7.90, "NARRATOR",
-         "Dragoman. You write English. It speaks German."),
+        (offset + total + 4.2, offset + total + 8.50, "NARRATOR",
+         "Dragoman. You steer in English. It speaks German."),
     ]
     srt(ROOT / "video" / "dragoman-linkedin-v2.srt", events, 0.0)
     print(f"WIDESCREEN {final} {duration(final):.2f}s")
@@ -442,7 +442,7 @@ def build_vertical() -> None:
     card_clip(CARDS / "brief-9x16.png", "n2", 5.8, brief, (1080, 1920))
     card_clip(CARDS / "intro-9x16.png", "n7", 7.2, intro, (1080, 1920))
     card_clip(CARDS / "booked-9x16.png", "n5", 4.0, booked, (1080, 1920))
-    card_clip(CARDS / "end-9x16.png", "n6", 4.2, end, (1080, 1920), fade_out=True)
+    card_clip(CARDS / "end-9x16.png", "n6", 5.0, end, (1080, 1920), fade_out=True)
 
     final = ROOT / "video" / "dragoman-telephony-9x16.mp4"
     concat([hook, brief, intro, call_final, booked, end], final)
@@ -455,8 +455,8 @@ def build_vertical() -> None:
         *[(s + offset, e + offset, sp, t) for s, e, sp, t in C3],
         (offset + total + 0.2, offset + total + 3.60, "NARRATOR",
          "It confirms the time,\\Nand saves the booking to your dashboard."),
-        (offset + total + 4.2, offset + total + 7.90, "NARRATOR",
-         "Dragoman. You write English. It speaks German."),
+        (offset + total + 4.2, offset + total + 8.50, "NARRATOR",
+         "Dragoman. You steer in English. It speaks German."),
     ]
     srt(ROOT / "video" / "dragoman-telephony-9x16.srt", events, 0.0)
     print(f"VERTICAL {final} {duration(final):.2f}s")

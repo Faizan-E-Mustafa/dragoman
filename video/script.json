@@ -5,7 +5,7 @@
     { "id": "n3", "text": "It introduces itself as your AI caller, and asks for availability. In German." },
     { "id": "n4", "text": "You watch the English transcript live, and steer the call by voice." },
     { "id": "n5", "text": "It confirms the time, and saves the booking to your dashboard." },
-    { "id": "n6", "text": "Dragoman. You write English. It speaks German." },
+    { "id": "n6", "text": "Dragoman. You steer in English. It speaks German." },
     { "id": "n7", "text": "The call happens in the background. You read it in English, and can step in — only the agent hears you." }
   ],
   "callee": [

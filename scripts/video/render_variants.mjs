@@ -162,7 +162,7 @@ const vertEnd = shell9(`
   <div class="brand">${mark}<div><div class="name">Dragoman</div><div class="sub">Operator console</div></div></div>
   <div style="flex:1; display:flex; flex-direction:column; justify-content:center">
     <div class="eyebrow">AI calls on your behalf</div>
-    <h1 style="margin-top:20px">You write<br>English.</h1>
+    <h1 style="margin-top:20px">You steer<br>English.</h1>
     <h1 class="accent" style="margin-top:8px">It speaks<br>German.</h1>
     <p class="lede" style="margin-top:36px">Tell it what you need. Watch the transcript. Steer by voice.</p>
     <p class="lede" style="margin-top:12px; font-size:22px; color:#7a8398">This demo is a dental practice. The same call works for a salon, a plumber, a hotel.</p>
@@ -324,7 +324,7 @@ const booked16 = shell16(`
 const end16 = shell16(`
   <div>
     <div class="eyebrow">AI calls on your behalf</div>
-    <h1 style="font-size:86px; margin-top:16px">You write English.<br><span class="accent">It speaks German.</span></h1>
+    <h1 style="font-size:86px; margin-top:16px">You steer in English.<br><span class="accent">It speaks German.</span></h1>
     <p class="lede" style="margin-top:24px">Tell it what you need. Watch the transcript. Steer by voice.</p>
     <p class="lede" style="margin-top:12px; font-size:18px; color:#7a8398">This demo is a dental practice. The same call works for a salon, a plumber, a hotel.</p>
   </div>

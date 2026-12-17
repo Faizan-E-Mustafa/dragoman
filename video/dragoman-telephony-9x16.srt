@@ -95,7 +95,7 @@ It confirms the time,
 and saves the booking to your dashboard.
 
 18
-00:01:15,400 --> 00:01:19,100
+00:01:15,400 --> 00:01:19,700
 NARRATOR
-Dragoman. You write English. It speaks German.
+Dragoman. You steer in English. It speaks German.
 
