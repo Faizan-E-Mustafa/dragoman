@@ -1,0 +1,101 @@
+1
+00:00:00,200 --> 00:00:04,600
+NARRATOR
+You need to book a dentist appointment in Berlin, and you don't speak German.
+
+2
+00:00:05,000 --> 00:00:10,400
+NARRATOR
+So you tell Dragoman what you want, in English. It makes the call in German.
+
+3
+00:00:10,800 --> 00:00:17,700
+NARRATOR
+The call happens in the background. You read it in English, and can step in — only the agent hears you.
+
+4
+00:00:18,050 --> 00:00:23,950
+AGENT · GERMAN
+Good day. I'm an AI assistant
+calling on behalf of Mustafa.
+
+5
+00:00:24,100 --> 00:00:29,250
+AGENT · GERMAN
+He'd like a professional teeth cleaning
+next week, in the morning.
+
+6
+00:00:29,400 --> 00:00:31,100
+AGENT · GERMAN
+Do you have any openings?
+
+7
+00:00:31,650 --> 00:00:34,350
+RECEPTIONIST · GERMAN
+Dr. Weber's dental office, good day.
+
+8
+00:00:34,500 --> 00:00:40,500
+RECEPTIONIST · GERMAN
+Yes, I have an opening:
+Monday the 21st, at 9:15.
+
+9
+00:00:41,100 --> 00:00:42,750
+AGENT · GERMAN
+That sounds very good.
+
+10
+00:00:43,000 --> 00:00:49,000
+AGENT · GERMAN
+Monday, 21 December at 9:15
+is perfect for Mustafa.
+
+11
+00:00:49,150 --> 00:00:50,900
+AGENT · GERMAN
+Can we schedule that appointment?
+
+12
+00:00:51,300 --> 00:00:55,000
+YOU · ENGLISH
+Before you confirm, ask whether
+the cleaning includes a check-up.
+(Only the agent hears this.)
+
+13
+00:00:55,750 --> 00:00:59,800
+AGENT · GERMAN
+Does the dental cleaning also
+include a check-up?
+
+14
+00:01:00,150 --> 00:01:02,850
+RECEPTIONIST · GERMAN
+Yes, the check-up is included
+in the price.
+
+15
+00:01:03,000 --> 00:01:07,100
+RECEPTIONIST · GERMAN
+Monday at 9:15 works —
+please book it.
+
+16
+00:01:07,500 --> 00:01:11,100
+AGENT · GERMAN
+Thank you for confirming.
+Goodbye.
+
+17
+00:01:11,400 --> 00:01:14,800
+NARRATOR
+It confirms the time,
+and saves the booking to your dashboard.
+
+18
+00:01:15,400 --> 00:01:19,700
+NARRATOR
+Dragoman. You steer in English. It speaks German.
+
