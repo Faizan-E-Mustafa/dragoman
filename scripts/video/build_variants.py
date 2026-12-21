@@ -1,11 +1,13 @@
-"""Two cuts of the same demo, differing only in frame and layout.
+"""Three cuts of the same demo, differing only in frame and layout.
 
-  video/dragoman-linkedin-v2.mp4       1920x1080, ~86 s
-  video/dragoman-telephony-9x16.mp4    1080x1920, ~86 s
+  video/dragoman-linkedin-v2.mp4       1920x1080, 16:9
+  video/dragoman-telephony-9x16.mp4    1080x1920, 9:16
+  video/dragoman-linkedin-4x5.mp4      1080x1350, 4:5
 
-Both reuse the real captured call in video/out/ui.webm and the recorded agent /
+All reuse the real captured call in video/out/ui.webm and the recorded agent /
 callee audio. The dashboard's local-test badge stays visible in the widescreen
-cut; the vertical cut crops to the transcript and labels the demo in the footer.
+cut; the vertical and compact cuts crop to the transcript and label the demo in
+the footer.
 """
 
 from __future__ import annotations
@@ -132,7 +134,7 @@ def caption_text(speaker: str, text: str, label_size: int) -> str:
 def build_ass(path: Path, captions, width, height, font, margin_v, label_size,
               legend: str | None = None, legend_time: tuple[float, float] | None = None,
               banner=None, banner_pos=(56, 340), banner_label=13,
-              banner_name=32) -> list[tuple[float, float, str, str]]:
+              banner_name=32, banner_align=7) -> list[tuple[float, float, str, str]]:
     lines = []
     for start, end, speaker, text in captions:
         lines.append(
@@ -147,7 +149,7 @@ def build_ass(path: Path, captions, width, height, font, margin_v, label_size,
             _, colour = SPEAKERS[speaker]
             x, y = banner_pos
             text = (
-                f"{{\\an7\\pos({x},{y})\\fad(120,120)\\fs{banner_label}\\b1\\c&H7A8398&}}"
+                f"{{\\an{banner_align}\\pos({x},{y})\\fad(120,120)\\fs{banner_label}\\b1\\c&H7A8398&}}"
                 "NOW SPEAKING{\\r}\\N{\\fs" + str(banner_name) + "\\b1\\c&H" + colour + "&}● "
                 + SPEAKERS[speaker][0]
             )
@@ -462,11 +464,115 @@ def build_vertical() -> None:
     print(f"VERTICAL {final} {duration(final):.2f}s")
 
 
+CROP = (250, 290, 1100, 550)
+
+
+def build_compact(*, tag: str, width: int, height: int, suffix: str,
+                  base_card: str, panel_y: int, wave_rect: tuple[int, int, int, int],
+                  caption_font: int, caption_margin_v: int, caption_label: int,
+                  banner_pos: tuple[int, int], banner_align: int,
+                  banner_label: int, banner_name: int, out_name: str) -> None:
+    """Build a 4:5 cut: full-width transcript, waveform, then captions."""
+    starts, total = cut_plan(S3)
+    print(f"{out_name} call {total:.1f}s")
+    audio = OUT / f"{tag}-call.wav"
+    call_audio(S3, [(MANIFEST["i1"]["file"], starts[3] + 0.3, 1.0)], audio)
+
+    banner = [
+        (starts[0], starts[1], "AGENT"),
+        (starts[1], starts[2], "CALLEE"),
+        (starts[2], starts[3], "AGENT"),
+        (starts[3], starts[4], "OPERATOR"),
+        (starts[4], starts[5], "AGENT"),
+        (starts[5], starts[6], "CALLEE"),
+        (starts[6], total, "AGENT"),
+    ]
+    ass = OUT / f"{tag}-captions.ass"
+    build_ass(ass, C3, width, height, caption_font, caption_margin_v,
+              caption_label, banner=banner, banner_pos=banner_pos,
+              banner_label=banner_label, banner_name=banner_name,
+              banner_align=banner_align)
+
+    panel_h = 540
+    crop = call_crop(CROP, (width, panel_h), 13.6, 3.9, tag)
+
+    wx, wy, ww, wh = wave_rect
+    wave = OUT / f"{tag}-wave.mp4"
+    run(["ffmpeg", "-y", "-i", str(audio), "-filter_complex",
+         f"[0:a]showwaves=s={ww}x{wh}:mode=cline:rate=30:"
+         "colors=0x5b8cff|0x3ecf8e,format=yuv420p[v]",
+         "-map", "[v]", "-t", f"{total}", "-r", "30",
+         "-c:v", "libx264", "-preset", "fast", "-crf", "20", str(wave)])
+
+    call_video = OUT / f"{tag}-call.mp4"
+    run(["ffmpeg", "-y", "-loop", "1", "-framerate", "30", "-t", f"{total}",
+         "-i", str(CARDS / base_card), "-i", str(crop), "-i", str(wave),
+         "-filter_complex",
+         f"[0:v][1:v]overlay=0:{panel_y}:shortest=1,"
+         f"drawbox=x=0:y={panel_y}:w={width}:h={panel_h}:color=0x2a3040@1:t=2,"
+         "format=rgb24[bg];"
+         "[2:v]format=rgb24,colorkey=black:0.10:0.0,format=rgba[w];"
+         f"[bg][w]overlay={wx}:{wy}:shortest=1[v]",
+         "-map", "[v]", "-t", f"{total}", "-r", "30",
+         "-c:v", "libx264", "-preset", "fast", "-crf", "16",
+         "-pix_fmt", "yuv420p", str(call_video)])
+
+    call_final = OUT / f"{tag}-call-final.mp4"
+    mux_call(call_video, audio, ass, call_final)
+
+    hook = OUT / f"{tag}-hook.mp4"
+    brief = OUT / f"{tag}-brief.mp4"
+    bg = OUT / f"{tag}-bg.mp4"
+    booked = OUT / f"{tag}-booked.mp4"
+    end = OUT / f"{tag}-end.mp4"
+    card_clip(CARDS / f"hook-{suffix}.png", "n1", 4.9, hook, (width, height), fade_in=0.4)
+    card_clip(CARDS / f"brief-{suffix}.png", "n2", 5.8, brief, (width, height))
+    card_clip(CARDS / f"background-{suffix}.png", "n7", 7.2, bg, (width, height))
+    card_clip(CARDS / f"booked-{suffix}.png", "n5", 4.0, booked, (width, height))
+    card_clip(CARDS / f"end-{suffix}.png", "n6", 5.0, end, (width, height), fade_out=True)
+
+    final = ROOT / "video" / out_name
+    concat([hook, brief, bg, call_final, booked, end], final)
+
+    offset = 4.9 + 5.8 + 7.2
+    events = [
+        (0.2, 4.6, "NARRATOR", "You need to book a dentist appointment in Berlin, and you don't speak German."),
+        (5.0, 10.4, "NARRATOR", "So you tell Dragoman what you want, in English. It makes the call in German."),
+        (10.8, 17.7, "NARRATOR", "The call happens in the background. You read it in English, and can step in — only the agent hears you."),
+        *[(s + offset, e + offset, sp, t) for s, e, sp, t in C3],
+        (offset + total + 0.2, offset + total + 3.60, "NARRATOR",
+         "It confirms the time,\\Nand saves the booking to your dashboard."),
+        (offset + total + 4.2, offset + total + 8.50, "NARRATOR",
+         "Dragoman. You steer in English. It speaks German."),
+    ]
+    srt(ROOT / "video" / out_name.replace(".mp4", ".srt"), events, 0.0)
+    print(f"{suffix.upper()} {final} {duration(final):.2f}s")
+
+
+def build_portrait() -> None:
+    build_compact(
+        tag="v4", width=1080, height=1350, suffix="4x5",
+        base_card="base-4x5.png", panel_y=262,
+        wave_rect=(20, 836, 1040, 56),
+        caption_font=38, caption_margin_v=96, caption_label=20,
+        banner_pos=(1032, 176), banner_align=9,
+        banner_label=13, banner_name=26,
+        out_name="dragoman-linkedin-4x5.mp4",
+    )
+
+
 def build_srts() -> None:
-    # Both build_* functions write their own SRTs; kept as a convenience hook.
+    # Each build_* function writes its own SRT; kept as a convenience hook.
     return
 
 
 if __name__ == "__main__":
-    build_widescreen()
-    build_vertical()
+    import sys
+
+    which = set(sys.argv[1:])
+    if not which or "16x9" in which:
+        build_widescreen()
+    if not which or "9x16" in which:
+        build_vertical()
+    if not which or "4x5" in which:
+        build_portrait()

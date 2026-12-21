@@ -1,15 +1,16 @@
 # Dragoman demo videos
 
-Two cuts of the same captured call. No human microphone is used.
+Three cuts of the same captured call. No human microphone is used.
 
 | File | Format | Length | Use |
 |---|---|---|---|
 | `video/dragoman-linkedin-v2.mp4` | 1920x1080 | 80 s | Desktop / LinkedIn |
 | `video/dragoman-telephony-9x16.mp4` | 1080x1920 | 80 s | Phone, Stories, Shorts |
+| `video/dragoman-linkedin-4x5.mp4` | 1080x1350 | 80 s | LinkedIn mobile feed |
 
 Each has a matching `.srt`; `video/dragoman-thumbnail.png` is the hook card.
 
-Both cuts are the same edit, same cards, audio, captions and timing; only the frame size and layout change. They follow the same story:
+All three cuts are the same edit, same cards, audio, captions and timing; only the frame size and layout change. They follow the same story:
 
 1. **What you want** — shown on screen as the instruction you give the agent;
    the exact English text, the business, the languages and *Start call*.
@@ -33,8 +34,8 @@ same words, colour-coded:
   agent hears it, never the receptionist.
 - **NARRATOR** — grey, the voiceover.
 
-Both cuts show the Agent / Receptionist / You chips and a live **NOW SPEAKING**
-banner that changes per turn. Both put the local-test disclosure in the footer.
+All cuts show the Agent / Receptionist / You chips and a live **NOW SPEAKING**
+banner that changes per turn. All put the local-test disclosure in the footer.
 
 ## Voices
 
@@ -74,13 +75,16 @@ banner that changes per turn. Both put the local-test disclosure in the footer.
 
 4. **Cards** — `node scripts/video/render_variants.mjs` renders every card used
    in the final cuts: hook, what you want, background call, booked and end,
-   in both 16:9 and 9:16.
+   in 16:9, 9:16 and 4:5.
 
-5. **Edit** — `python scripts/video/build_variants.py` builds both cuts:
+5. **Edit** — `python scripts/video/build_variants.py` builds all three cuts
+   (pass `16x9`, `9x16` or `4x5` to build only some):
 
    - `build_widescreen()` — 16:9, role panel, cropped transcript, banner,
      waveform.
    - `build_vertical()` — 9:16, cropped transcript, banner, waveform.
+   - `build_portrait()` — 4:5, full-width transcript, banner, waveform,
+     captions.
    - The call is cut as complete turns at sentence boundaries, so the German
      conversation is not sliced mid-word. A still of the populated transcript
      covers the first turn, while the dashboard is still finalising it.

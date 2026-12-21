@@ -1,4 +1,4 @@
-/** Cards for the two revised videos: telephony framing, speaker labels. */
+/** Cards for the video cuts: telephony framing, speaker labels. */
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -218,48 +218,13 @@ const transparentBaseNoFrame = shell9(`
 `);
 
 
-const shellSq = (body) => `<!doctype html><html><head><meta charset="utf-8"><style>
+const shell45 = (body) => `<!doctype html><html><head><meta charset="utf-8"><style>
   ${baseCss}
-  html, body { width: 1080px; height: 1080px; }
-  .frame { position: absolute; inset: 0; padding: 40px 44px; display: flex; flex-direction: column; }
-  h1 { font-size: 72px; line-height: 1.02; }
-  .lede { font-size: 24px; line-height: 1.45; color: #8b93a7; }
+  html, body { width: 1080px; height: 1350px; }
+  .frame { position: absolute; inset: 0; padding: 52px 56px; display: flex; flex-direction: column; }
+  h1 { font-size: 74px; line-height: 1.04; }
+  .lede { font-size: 26px; line-height: 1.5; color: #8b93a7; }
 </style></head><body><div class="frame">${body}</div></body></html>`;
-
-const squareBase = shellSq(`
-  <div style="display:flex; align-items:flex-start; justify-content:space-between">
-    <div class="brand">${mark}<div><div class="name">Dragoman</div><div class="sub">Operator console</div></div></div>
-    <div class="chip" style="padding:6px 12px; font-size:13px; border-color:rgba(62,207,142,.4)"><span class="dot" style="width:8px;height:8px;background:#3ecf8e"></span>German line · live</div>
-  </div>
-  <div style="margin-top:14px">
-    <div class="eyebrow" style="font-size:12px">A call in the background</div>
-    <h1 style="font-size:40px; margin-top:8px">You watch. In English.</h1>
-  </div>
-  <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap">
-    <div class="chip" style="padding:5px 11px; font-size:13px; border-color:rgba(91,140,255,.4); color:#cfe0ff"><span class="dot" style="background:#7ba3ff"></span>Agent · German</div>
-    <div class="chip" style="padding:5px 11px; font-size:13px; border-color:rgba(62,207,142,.35); color:#c9f0dd"><span class="dot" style="background:#3ecf8e"></span>Receptionist · German</div>
-    <div class="chip" style="padding:5px 11px; font-size:13px; border-color:rgba(229,181,103,.35); color:#f2dfc0"><span class="dot" style="background:#e5b567"></span>You · English</div>
-  </div>
-  <div style="margin-top:20px; font-size:11px; letter-spacing:.15em; color:#7a8398; font-weight:600">LIVE ENGLISH TRANSCRIPT</div>
-  <div style="margin-top:6px; height:540px"></div>
-  <div style="margin-top:8px; font-size:11px; letter-spacing:.15em; color:#7a8398; font-weight:600">LIVE AUDIO · GERMAN LINE</div>
-  <div style="margin-top:6px; height:60px"></div>
-  <div style="margin-top:auto; display:flex; align-items:center; justify-content:space-between; font-size:12px; color:#6f7889">
-    <span>Demo · scripted receptionist · local test mode</span><span class="mono">dragoman</span>
-  </div>
-`);
-
-const squareBooked = shellSq(`
-  <div class="brand">${mark}<div><div class="name">Dragoman</div><div class="sub">Operator console</div></div></div>
-  <div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:flex-start">
-    <div class="chip" style="align-self:flex-start; border-color:rgba(62,207,142,.45); color:#3ecf8e"><span class="dot" style="background:#3ecf8e"></span>Booked</div>
-    <h1 style="margin-top:22px; font-size:80px">Mon 21 Dec<br><span class="accent">09:15</span></h1>
-    <p class="lede" style="margin-top:22px">Teeth cleaning + check-up · 60 min<br>Zahnarztpraxis Dr. Weber</p>
-    <p class="lede" style="margin-top:14px; font-size:18px">Recorded from the call, saved to the dashboard.</p>
-  </div>
-  <div class="foot"><span>Demo · scripted receptionist · local test mode</span><span class="mono">dragoman</span></div>
-`);
-
 
 const briefText = "Call a dental practice in Berlin and book a teeth-cleaning appointment for next week, preferably in the morning.";
 
@@ -301,6 +266,116 @@ const brief9 = shell9(`
   </div>
   <div class="foot"><span>Demo · local test mode</span><span class="mono">dragoman</span></div>
 `);
+
+const brief45 = shell45(`
+  <div class="brand">${mark}<div><div class="name">Dragoman</div><div class="sub">Operator console</div></div></div>
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center">
+    <div class="eyebrow">What you want · in English</div>
+    <h1 style="font-size:66px; margin-top:16px">This is all<br>the agent needs.</h1>
+    <p class="lede" style="margin-top:22px; font-size:25px">Tell the agent what you need, in plain English.</p>
+    <div style="margin-top:30px; border:1px solid #2f3745; background:#12151c; border-radius:16px; padding:28px 30px">
+      <div style="font-size:12px; letter-spacing:.16em; color:#7a8398; font-weight:600">INSTRUCTION</div>
+      <div style="font-size:30px; line-height:1.45; margin-top:12px">${briefText}</div>
+      <div style="height:1px; background:#262b36; margin:22px 0"></div>
+      <div style="font-size:18px; color:#8b93a7">Calling <span style="color:#e8ebf2">Zahnarztpraxis Dr. Weber</span></div>
+      <div style="font-size:16px; color:#8b93a7; margin-top:6px">German call · English transcript</div>
+      <div style="font-size:15px; color:#7a8398; margin-top:12px">Example: a dentist appointment in Berlin. Salons, plumbers, hotels — same call.</div>
+      <div style="margin-top:18px"><span class="chip" style="border-color:rgba(91,140,255,.45); color:#cfe0ff">Start call →</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>Demo · local test mode</span><span class="mono">dragoman</span></div>
+`);
+
+const hook45 = shell45(`
+  <div class="brand">${mark}<div><div class="name">Dragoman</div><div class="sub">Operator console</div></div></div>
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center">
+    <div class="eyebrow">AI calls on your behalf</div>
+    <h1 style="margin-top:22px">You don't<br>speak German.</h1>
+    <h1 class="accent" style="margin-top:10px">The call still<br>happens.</h1>
+    <p class="lede" style="margin-top:36px">Dragoman makes the call for you, in German, and translates every word live.</p>
+  </div>
+  <div style="margin-top:auto">
+    <div class="chip"><span class="dot" style="background:#3ecf8e"></span>Demo · local test mode</div>
+    <div class="foot" style="margin-top:20px"><span>German call · English transcript</span><span class="mono">dragoman</span></div>
+  </div>
+`);
+
+const background45 = shell45(`
+  <div class="brand">${mark}<div><div class="name">Dragoman</div><div class="sub">Operator console</div></div></div>
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center">
+    <div class="eyebrow">How it works</div>
+    <h1 style="font-size:62px; margin-top:16px">The call runs<br><span class="accent">in the background.</span></h1>
+    <p class="lede" style="margin-top:20px; font-size:24px">You are not on the line.</p>
+    <div style="margin-top:38px; display:flex; flex-direction:column; gap:12px">
+      <div style="border:1px solid rgba(91,140,255,.4); background:#12151c; border-radius:14px; padding:18px 22px">
+        <div style="font-size:12px; letter-spacing:.15em; font-weight:700; color:#7ba3ff">AGENT · SPEAKS GERMAN</div>
+        <div style="font-size:18px; color:#8b93a7; margin-top:4px">Calls the receptionist for you</div>
+      </div>
+      <div style="text-align:center; font-size:12px; letter-spacing:.14em; color:#7a8398">GERMAN AUDIO · PHONE LINE</div>
+      <div style="border:1px solid rgba(62,207,142,.35); background:#12151c; border-radius:14px; padding:18px 22px">
+        <div style="font-size:12px; letter-spacing:.15em; font-weight:700; color:#3ecf8e">RECEPTIONIST · GERMAN</div>
+        <div style="font-size:18px; color:#8b93a7; margin-top:4px">The business, on the phone</div>
+      </div>
+      <div style="text-align:center; font-size:12px; letter-spacing:.14em; color:#7a8398">ENGLISH TRANSCRIPT · LIVE</div>
+      <div style="border:1px solid rgba(229,181,103,.35); background:#12151c; border-radius:14px; padding:18px 22px">
+        <div style="font-size:12px; letter-spacing:.15em; font-weight:700; color:#e5b567">YOU · WATCH AND STEER</div>
+        <div style="font-size:18px; color:#8b93a7; margin-top:4px">Type or hold to speak — in English</div>
+        <div style="font-size:14px; color:#7a8398; margin-top:4px">Only the agent hears you.</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Demo · local test mode</span><span class="mono">dragoman</span></div>
+`);
+
+const booked45 = shell45(`
+  <div class="brand">${mark}<div><div class="name">Dragoman</div><div class="sub">Operator console</div></div></div>
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:flex-start">
+    <div class="chip" style="align-self:flex-start; border-color:rgba(62,207,142,.45); color:#3ecf8e"><span class="dot" style="background:#3ecf8e"></span>Booked</div>
+    <h1 style="margin-top:28px; font-size:92px">Mon 21 Dec<br><span class="accent">09:15</span></h1>
+    <p class="lede" style="margin-top:28px">Teeth cleaning + check-up · 60 min<br>Zahnarztpraxis Dr. Weber</p>
+    <p class="lede" style="margin-top:16px; font-size:20px">Recorded from the call, saved to the dashboard.</p>
+  </div>
+  <div class="foot"><span>Demo · scripted receptionist · local test mode</span><span class="mono">dragoman</span></div>
+`);
+
+const end45 = shell45(`
+  <div class="brand">${mark}<div><div class="name">Dragoman</div><div class="sub">Operator console</div></div></div>
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center">
+    <div class="eyebrow">AI calls on your behalf</div>
+    <h1 style="margin-top:18px">You steer<br>English.</h1>
+    <h1 class="accent" style="margin-top:10px">It speaks<br>German.</h1>
+    <p class="lede" style="margin-top:34px">Tell it what you need. Watch the transcript. Steer by voice.</p>
+    <p class="lede" style="margin-top:12px; font-size:21px; color:#7a8398">This demo is a dental practice. The same call works for a salon, a plumber, a hotel.</p>
+  </div>
+  <div style="margin-top:auto">
+    <div class="mono" style="font-size:22px">github.com/Faizan-E-Mustafa/dragoman</div>
+    <div class="chip" style="margin-top:20px"><span class="dot" style="background:#3ecf8e"></span>Open source · LiveKit + Deepgram</div>
+  </div>
+`);
+
+const base45 = `<!doctype html><html><head><meta charset="utf-8"><style>
+  ${baseCss}
+  html, body { width: 1080px; height: 1350px; }
+  .abs { position: absolute; }
+</style></head><body>
+  <div class="abs" style="left:48px; top:40px">
+    <div class="brand">${mark}<div><div class="name">Dragoman</div><div class="sub">Operator console</div></div></div>
+  </div>
+  <div class="abs" style="right:48px; top:42px"><div class="chip" style="padding:6px 12px; font-size:13px; border-color:rgba(62,207,142,.4)"><span class="dot" style="width:8px;height:8px;background:#3ecf8e"></span>German line · live</div></div>
+  <div class="abs" style="left:48px; top:100px">
+    <div class="eyebrow" style="font-size:13px">A call in the background</div>
+    <div style="font-size:54px; font-weight:620; letter-spacing:-.03em; line-height:1.04; margin-top:10px">You watch. In English.</div>
+  </div>
+  <div class="abs" style="left:48px; top:188px; display:flex; gap:8px">
+    <div class="chip" style="padding:6px 12px; font-size:14px; border-color:rgba(91,140,255,.4); color:#cfe0ff"><span class="dot" style="background:#7ba3ff"></span>Agent · German</div>
+    <div class="chip" style="padding:6px 12px; font-size:14px; border-color:rgba(62,207,142,.35); color:#c9f0dd"><span class="dot" style="background:#3ecf8e"></span>Receptionist · German</div>
+    <div class="chip" style="padding:6px 12px; font-size:14px; border-color:rgba(229,181,103,.35); color:#f2dfc0"><span class="dot" style="background:#e5b567"></span>You · English</div>
+  </div>
+  <div class="abs" style="left:48px; top:236px; font-size:11px; letter-spacing:.15em; color:#7a8398; font-weight:600">LIVE ENGLISH TRANSCRIPT</div>
+  <div class="abs" style="left:48px; top:816px; font-size:11px; letter-spacing:.15em; color:#7a8398; font-weight:600">LIVE AUDIO · GERMAN LINE</div>
+  <div class="abs" style="left:48px; bottom:26px; font-size:13px; color:#6f7889">Demo · scripted receptionist · local test mode</div>
+  <div class="abs mono" style="right:48px; bottom:26px; font-size:13px; color:#6f7889">dragoman</div>
+</body></html>`;
 
 const hook16 = shell16(`
   <div>
@@ -364,8 +439,12 @@ for (const [name, html, w, h] of [
   ['booked-9x16', vertBooked, 1080, 1920],
   ['end-9x16', vertEnd, 1080, 1920],
   ['base-9x16', transparentBaseNoFrame, 1080, 1920],
-  ['base-square', squareBase, 1080, 1080],
-  ['booked-square', squareBooked, 1080, 1080],
+  ['hook-4x5', hook45, 1080, 1350],
+  ['brief-4x5', brief45, 1080, 1350],
+  ['background-4x5', background45, 1080, 1350],
+  ['booked-4x5', booked45, 1080, 1350],
+  ['end-4x5', end45, 1080, 1350],
+  ['base-4x5', base45, 1080, 1350],
   ['brief-16x9', brief16, 1920, 1080],
   ['brief-9x16', brief9, 1080, 1920],
   ['hook-16x9', hook16, 1920, 1080],
